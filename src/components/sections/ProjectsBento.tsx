@@ -12,7 +12,11 @@ import {
   snappySpring,
   useMotionPreferences,
 } from '../../config/motion';
-import { CASE_STUDIES, MORE_SHIPPED_SYSTEMS } from '../../data/projects';
+import {
+  CASE_STUDIES,
+  MORE_SHIPPED_SYSTEMS,
+  type ProjectKey,
+} from '../../data/projects';
 import { useHasFinePointer } from '../../hooks/useDeviceCapabilities';
 import { cn } from '../../lib/utils';
 import { CapturabicSandbox } from '../sandboxes/CapturabicSandbox';
@@ -35,6 +39,16 @@ interface SpecTriggerButtonProps {
   projectTitle: string;
   calmMode: boolean;
   onClick: () => void;
+}
+
+function isProjectKey(value: string | null): value is ProjectKey {
+  return value !== null && Object.prototype.hasOwnProperty.call(CASE_STUDIES, value);
+}
+
+function readSpecFromUrl(): ProjectCaseStudy | null {
+  if (typeof window === 'undefined') return null;
+  const specParam = new URLSearchParams(window.location.search).get('spec');
+  return isProjectKey(specParam) ? CASE_STUDIES[specParam] : null;
 }
 
 function SpecTriggerButton({
@@ -83,9 +97,37 @@ export function ProjectsBento() {
   const pointerPosRef = useRef<{ x: number; y: number }>({ x: -999, y: -999 });
 
   const [selectedProject, setSelectedProject] =
-    useState<ProjectCaseStudy | null>(null);
+    useState<ProjectCaseStudy | null>(readSpecFromUrl);
 
   const isBorderGlowActive = !calmMode && hasFinePointer;
+
+  // Sync browser Back/Forward navigation with ?spec=<id>
+  useEffect(() => {
+    const handlePopState = () => {
+      setSelectedProject(readSpecFromUrl());
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  const handleOpenSpec = useCallback((project: ProjectCaseStudy) => {
+    setSelectedProject(project);
+    const url = new URL(window.location.href);
+    if (url.searchParams.get('spec') !== project.id) {
+      url.searchParams.set('spec', project.id);
+      window.history.pushState({ spec: project.id }, '', url.toString());
+    }
+  }, []);
+
+  const handleCloseSpec = useCallback(() => {
+    setSelectedProject(null);
+    const url = new URL(window.location.href);
+    if (url.searchParams.has('spec')) {
+      url.searchParams.delete('spec');
+      window.history.pushState({ spec: null }, '', url.toString());
+    }
+  }, []);
 
   const measureCards = useCallback((): CachedCardMetrics[] => {
     if (!gridRef.current) return [];
@@ -280,7 +322,7 @@ export function ProjectsBento() {
               <SpecTriggerButton
                 projectTitle={selectTube.title}
                 calmMode={calmMode}
-                onClick={() => setSelectedProject(selectTube)}
+                onClick={() => handleOpenSpec(selectTube)}
               />
             </div>
           </motion.article>
@@ -359,7 +401,7 @@ export function ProjectsBento() {
               <SpecTriggerButton
                 projectTitle={qalbanion.title}
                 calmMode={calmMode}
-                onClick={() => setSelectedProject(qalbanion)}
+                onClick={() => handleOpenSpec(qalbanion)}
               />
             </div>
           </motion.article>
@@ -427,7 +469,7 @@ export function ProjectsBento() {
               <SpecTriggerButton
                 projectTitle={ideamine.title}
                 calmMode={calmMode}
-                onClick={() => setSelectedProject(ideamine)}
+                onClick={() => handleOpenSpec(ideamine)}
               />
             </div>
           </motion.article>
@@ -489,7 +531,7 @@ export function ProjectsBento() {
               <SpecTriggerButton
                 projectTitle={myroots.title}
                 calmMode={calmMode}
-                onClick={() => setSelectedProject(myroots)}
+                onClick={() => handleOpenSpec(myroots)}
               />
             </div>
           </motion.article>
@@ -564,7 +606,7 @@ export function ProjectsBento() {
               <SpecTriggerButton
                 projectTitle={capturabic.title}
                 calmMode={calmMode}
-                onClick={() => setSelectedProject(capturabic)}
+                onClick={() => handleOpenSpec(capturabic)}
               />
             </div>
           </motion.article>
@@ -649,7 +691,7 @@ export function ProjectsBento() {
 
       <ProjectCaseStudyModal
         project={selectedProject}
-        onClose={() => setSelectedProject(null)}
+        onClose={handleCloseSpec}
       />
     </section>
   );

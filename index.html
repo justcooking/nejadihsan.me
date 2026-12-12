@@ -9,6 +9,17 @@
       name="description"
       content="Portfolio of Nejad Ihsan — Computer Science developer focusing on Web Engineering, Agentic AI & Automation, and Cyber Mental Health / Child Safety."
     />
+    <script>
+      (function () {
+        try {
+          if (window.localStorage.getItem('nejad-theme') === 'warm') {
+            document.documentElement.classList.add('theme-warm');
+          }
+        } catch {
+          // Ignore storage access errors in restricted environments
+        }
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

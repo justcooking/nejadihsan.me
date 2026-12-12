@@ -131,17 +131,18 @@ export function SelectTubeSandbox() {
                   onClick={() => setCoolingSeconds(COOLING_OFF_SECONDS)}
                   whileTap={calmMode ? undefined : { scale: 0.96 }}
                   transition={snappySpring}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-accent/45 bg-accent-soft px-3 py-1.5 font-mono text-[11px] font-medium text-accent hover:border-accent"
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--accent-border)] bg-accent-soft px-3 py-1.5 font-mono text-[11px] font-medium text-accent hover:border-accent"
                 >
                   <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Add Channel</span>
                 </motion.button>
               ) : (
                 <div className="flex items-center gap-1.5">
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/40 bg-amber-500/12 px-3 py-1.5 font-mono text-[11px] text-amber-600 dark:text-amber-300">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/40 bg-amber-500/12 px-3 py-1.5 font-mono text-[11px] tabular-nums text-amber-600 dark:text-amber-300">
                     <Clock className="h-3 w-3 shrink-0" aria-hidden="true" />
                     <span>
-                      2h Cooling-Off Lock · {formatCountdown(coolingSeconds)}
+                      2h Cooling-Off Lock &middot;{' '}
+                      {formatCountdown(coolingSeconds)}
                     </span>
                   </span>
                   <button
@@ -158,7 +159,7 @@ export function SelectTubeSandbox() {
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-            <div className="flex items-start gap-2.5 rounded-xl border border-accent/35 bg-accent-soft p-3">
+            <div className="flex items-start gap-2.5 rounded-xl border border-[var(--accent-border)] bg-accent-soft p-3">
               <Lock
                 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent"
                 aria-hidden="true"
@@ -168,12 +169,12 @@ export function SelectTubeSandbox() {
                   BCrypt Parent Lock
                 </p>
                 <p className="mt-0.5 text-[11px] leading-snug text-muted">
-                  Salted PIN hash guards all profile &amp; channel edits.
+                  Salted password hash guards all profile &amp; channel edits.
                 </p>
               </div>
             </div>
 
-            <div className="flex items-start gap-2.5 rounded-xl border border-accent/35 bg-accent-soft p-3">
+            <div className="flex items-start gap-2.5 rounded-xl border border-[var(--accent-border)] bg-accent-soft p-3">
               <Slash
                 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent"
                 aria-hidden="true"
@@ -188,7 +189,7 @@ export function SelectTubeSandbox() {
               </div>
             </div>
 
-            <div className="flex items-start gap-2.5 rounded-xl border border-accent/35 bg-accent-soft p-3">
+            <div className="flex items-start gap-2.5 rounded-xl border border-[var(--accent-border)] bg-accent-soft p-3">
               <ShieldCheck
                 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent"
                 aria-hidden="true"

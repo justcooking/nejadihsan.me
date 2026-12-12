@@ -1,17 +1,21 @@
 import {
   ArrowRight,
   ArrowUpRight,
+  Check,
   Cpu,
+  Link2,
   Lock,
   ShieldCheck,
   Sparkles,
   X,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { easeOutExpo, gentleSpring, snappySpring } from '../../config/motion';
+import { SITE_URL } from '../../config/site';
 import { usePreferences } from '../../context/PreferencesContext';
 import { cn } from '../../lib/utils';
+import { useToast } from './ToastProvider';
 
 export interface ArchitectureFlowNode {
   id: 'input' | 'filter' | 'reasoning' | 'intervention';
@@ -75,6 +79,15 @@ const TABS: readonly { id: CaseStudyTabId; label: string }[] = [
   { id: 'security', label: 'Security & Privacy Trade-offs' },
 ] as const;
 
+const FOCUSABLE_SELECTOR = [
+  'a[href]',
+  'button:not([disabled])',
+  'textarea:not([disabled])',
+  'input:not([disabled])',
+  'select:not([disabled])',
+  '[tabindex]:not([tabindex="-1"])',
+].join(', ');
+
 const CALM_FADE = { duration: 0.08, ease: 'easeOut' } as const;
 
 export function ProjectCaseStudyModal({
@@ -82,16 +95,22 @@ export function ProjectCaseStudyModal({
   onClose,
 }: ProjectCaseStudyModalProps) {
   const { calmMode } = usePreferences();
+  const { showToast } = useToast();
   const [activeTab, setActiveTab] = useState<CaseStudyTabId>('impact');
+  const [copiedLink, setCopiedLink] = useState<boolean>(false);
+
+  const modalRef = useRef<HTMLDivElement | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (project) {
       setActiveTab('impact');
+      setCopiedLink(false);
     }
   }, [project?.id]);
 
+  // Strict keyboard focus trap, Escape close, focus restore, and scroll lock
   useEffect(() => {
     if (!project) return;
 
@@ -115,6 +134,34 @@ export function ProjectCaseStudyModal({
       if (event.key === 'Escape') {
         event.preventDefault();
         onClose();
+        return;
+      }
+
+      if (event.key !== 'Tab') return;
+      const container = modalRef.current;
+      if (!container) return;
+
+      const focusable = Array.from(
+        container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)
+      ).filter((el) => el.offsetParent !== null);
+
+      if (focusable.length === 0) {
+        event.preventDefault();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const current = document.activeElement;
+
+      if (event.shiftKey) {
+        if (current === first || !container.contains(current)) {
+          event.preventDefault();
+          last.focus();
+        }
+      } else if (current === last || !container.contains(current)) {
+        event.preventDefault();
+        first.focus();
       }
     };
 
@@ -127,9 +174,31 @@ export function ProjectCaseStudyModal({
       if (!hadLenisStopped) {
         htmlEl.classList.remove('lenis-stopped');
       }
-      previousFocusRef.current?.focus();
+      const triggerToRestore = previousFocusRef.current;
+      window.requestAnimationFrame(() => {
+        triggerToRestore?.focus();
+      });
     };
   }, [project, onClose]);
+
+  const handleCopySpecLink = useCallback(async () => {
+    if (!project) return;
+    const base =
+      typeof window !== 'undefined' &&
+      window.location.origin.startsWith('http')
+        ? `${window.location.origin}${window.location.pathname}`
+        : `${SITE_URL}/`;
+    const shareUrl = `${base}?spec=${encodeURIComponent(project.id)}`;
+
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopiedLink(true);
+      showToast('Copied spec link to clipboard');
+      window.setTimeout(() => setCopiedLink(false), 1800);
+    } catch {
+      showToast('Copy unavailable in this browser');
+    }
+  }, [project, showToast]);
 
   const tabTransition = calmMode ? CALM_FADE : snappySpring;
   const panelTransition = calmMode
@@ -157,6 +226,7 @@ export function ProjectCaseStudyModal({
 
           {/* Expanded Spatial Card / Calm Overlay */}
           <motion.div
+            ref={modalRef}
             layoutId={calmMode ? undefined : `card-container-${project.id}`}
             initial={calmMode ? { opacity: 0 } : undefined}
             animate={calmMode ? { opacity: 1 } : undefined}
@@ -176,7 +246,7 @@ export function ProjectCaseStudyModal({
                     {project.domain}
                   </span>
                   <span aria-hidden="true" className="text-hairline-strong">
-                    ·
+                    &middot;
                   </span>
                   <span className="rounded-full border border-hairline bg-canvas px-2 py-0.5 font-mono text-[10px] text-muted">
                     {project.visibility}
@@ -194,9 +264,32 @@ export function ProjectCaseStudyModal({
               </div>
 
               <div className="flex shrink-0 items-center gap-2">
+                <motion.button
+                  type="button"
+                  onClick={() => void handleCopySpecLink()}
+                  whileTap={calmMode ? undefined : { scale: 0.96 }}
+                  transition={tabTransition}
+                  className={cn(
+                    'inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[10px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent',
+                    copiedLink
+                      ? 'border-[var(--accent-border)] bg-accent-soft text-accent'
+                      : 'border-hairline bg-canvas text-muted hover:border-hairline-strong hover:text-ink'
+                  )}
+                >
+                  {copiedLink ? (
+                    <Check className="h-3 w-3" aria-hidden="true" />
+                  ) : (
+                    <Link2 className="h-3 w-3" aria-hidden="true" />
+                  )}
+                  <span className="hidden sm:inline">
+                    {copiedLink ? 'Copied Link' : 'Copy Spec Link'}
+                  </span>
+                </motion.button>
+
                 <kbd className="hidden sm:inline-flex items-center rounded border border-hairline bg-canvas px-1.5 py-0.5 font-mono text-[10px] leading-none text-muted">
                   ESC
                 </kbd>
+
                 <motion.button
                   ref={closeButtonRef}
                   type="button"
@@ -229,7 +322,7 @@ export function ProjectCaseStudyModal({
                     aria-controls={`panel-${tab.id}`}
                     onClick={() => setActiveTab(tab.id)}
                     className={cn(
-                      'relative shrink-0 cursor-pointer rounded-full px-3.5 py-1.5 font-mono text-[11px] outline-none focus-visible:ring-1 focus-visible:ring-accent',
+                      'relative shrink-0 cursor-pointer rounded-full px-3.5 py-1.5 font-mono text-[11px] outline-none focus-visible:ring-2 focus-visible:ring-accent',
                       isSelected
                         ? 'text-ink font-medium'
                         : 'text-muted hover:text-ink'
@@ -397,7 +490,7 @@ export function ProjectCaseStudyModal({
                           >
                             <div>
                               <div className="flex items-center justify-between gap-1">
-                                <span className="font-mono text-[10px] text-accent">
+                                <span className="font-mono text-[10px] tabular-nums text-accent">
                                   0{index + 1}
                                 </span>
                                 <span className="rounded bg-canvas px-1.5 py-0.5 font-mono text-[9px] text-muted">
@@ -436,7 +529,7 @@ export function ProjectCaseStudyModal({
                             className="flex items-start gap-2 font-mono text-[11px] leading-relaxed text-ink/90"
                           >
                             <span aria-hidden="true" className="text-accent">
-                              ›
+                              &rsaquo;
                             </span>
                             <span>{invariant}</span>
                           </li>
@@ -458,7 +551,7 @@ export function ProjectCaseStudyModal({
                     transition={panelTransition}
                     className="space-y-4"
                   >
-                    <div className="flex items-start gap-3 rounded-2xl border border-accent/30 bg-accent-soft p-4">
+                    <div className="flex items-start gap-3 rounded-2xl border border-[var(--accent-border)] bg-accent-soft p-4">
                       <Lock
                         className="mt-0.5 h-4 w-4 shrink-0 text-accent"
                         aria-hidden="true"
@@ -518,7 +611,7 @@ export function ProjectCaseStudyModal({
                       href={link.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 rounded-full border border-hairline bg-surface px-2.5 py-1 font-mono text-[10px] text-ink hover:border-accent/60 hover:text-accent"
+                      className="inline-flex items-center gap-1 rounded-full border border-hairline bg-surface px-2.5 py-1 font-mono text-[10px] text-ink hover:border-[var(--accent-border)] hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                     >
                       <span>{link.label}</span>
                       <ArrowUpRight className="h-3 w-3" aria-hidden="true" />

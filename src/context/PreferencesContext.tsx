@@ -19,7 +19,7 @@ interface PreferencesContextValue {
   toggleCalmMode: () => void;
 }
 
-const THEME_STORAGE_KEY = 'nejadihsan-theme';
+export const THEME_STORAGE_KEY = 'nejad-theme';
 const CALM_STORAGE_KEY = 'nejadihsan-calm-mode';
 
 const PreferencesContext = createContext<PreferencesContextValue | null>(null);
@@ -44,7 +44,7 @@ function getInitialCalmMode(): boolean {
     if (stored === 'true') return true;
     if (stored === 'false') return false;
   } catch {
-    // Ignore storage access errors
+    // Ignore storage access errors in restricted environments
   }
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }

@@ -18,24 +18,24 @@ import {
 import { AnimatePresence, motion } from 'motion/react';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { easeOutExpo } from '../../config/motion';
+import { CONTACT_EMAIL, GITHUB_PROFILE_URL } from '../../config/site';
 import { usePreferences } from '../../context/PreferencesContext';
 import { cn } from '../../lib/utils';
 import { useSmoothScroll } from '../providers/SmoothScrollProvider';
 import { GitHubIcon } from './GitHubIcon';
+import { useToast } from './ToastProvider';
 
 interface CommandPaletteProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
-const CONTACT_EMAIL = 'hello@nejadihsan.me';
-
 const EXTERNAL_LINKS = {
   qalbanion: 'https://qalbanion.vercel.app',
   ideamine: 'https://ideamine-iota.vercel.app',
   ihsanify: 'https://ihsanify.vercel.app',
-  selectTube: 'https://justcooking.github.io/Select-Tube',
-  github: 'https://github.com/justcooking',
+  selectTube: 'https://justcooking.github.io/Select-Tube/',
+  github: GITHUB_PROFILE_URL,
 } as const;
 
 const CALM_PALETTE_TRANSITION = {
@@ -51,6 +51,7 @@ const STANDARD_PALETTE_TRANSITION = {
 export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
   const { theme, setTheme, calmMode, toggleCalmMode } = usePreferences();
   const { scrollTo } = useSmoothScroll();
+  const { showToast } = useToast();
   const [copiedEmail, setCopiedEmail] = useState<boolean>(false);
 
   useEffect(() => {
@@ -87,11 +88,12 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
     try {
       await navigator.clipboard.writeText(CONTACT_EMAIL);
       setCopiedEmail(true);
+      showToast('Copied email to clipboard');
       window.setTimeout(() => setCopiedEmail(false), 1800);
     } catch {
       window.location.href = `mailto:${CONTACT_EMAIL}`;
     }
-  }, []);
+  }, [showToast]);
 
   const dialogTransition = calmMode
     ? CALM_PALETTE_TRANSITION
@@ -274,7 +276,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
                 >
                   <CommandItem
                     calmMode={calmMode}
-                    onSelect={handleCopyEmail}
+                    onSelect={() => void handleCopyEmail()}
                     icon={
                       copiedEmail ? (
                         <Check className="h-4 w-4 text-accent" />
@@ -287,6 +289,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
                         ? `Copied ${CONTACT_EMAIL}`
                         : `Copy Email (${CONTACT_EMAIL})`
                     }
+                    shortcut="C"
                   />
                   <CommandItem
                     calmMode={calmMode}
@@ -357,7 +360,7 @@ function CommandItem({
       <span
         aria-hidden="true"
         className={cn(
-          'pointer-events-none absolute bottom-1.5 left-0 top-1.5 w-[2px] rounded-full bg-[#10B981] opacity-0',
+          'pointer-events-none absolute bottom-1.5 left-0 top-1.5 w-[2px] rounded-full bg-accent opacity-0',
           calmMode
             ? 'transition-opacity duration-75 ease-out'
             : 'scale-y-75 transition-[opacity,transform] duration-100 ease-out group-aria-selected:scale-y-100 group-data-[selected=true]:scale-y-100',
@@ -373,7 +376,7 @@ function CommandItem({
       </span>
 
       {shortcut && (
-        <kbd className="rounded border border-hairline bg-canvas/70 px-1.5 py-0.5 font-mono text-[10px] leading-none text-muted">
+        <kbd className="rounded border border-hairline bg-canvas/70 px-1.5 py-0.5 font-mono text-[10px] tabular-nums leading-none text-muted">
           {shortcut}
         </kbd>
       )}

@@ -5,10 +5,14 @@ import { SmoothScrollProvider } from './components/providers/SmoothScrollProvide
 import { Hero } from './components/sections/Hero';
 import { ProjectsBento } from './components/sections/ProjectsBento';
 import { CommandPalette } from './components/ui/CommandPalette';
+import { ToastProvider } from './components/ui/ToastProvider';
 import { PreferencesProvider } from './context/PreferencesContext';
+import { useGlobalShortcuts } from './hooks/useGlobalShortcuts';
 
 function PortfolioShell() {
-  const [commandOpen, setCommandOpen] = useState(false);
+  const [commandOpen, setCommandOpen] = useState<boolean>(false);
+
+  useGlobalShortcuts({ isCommandPaletteOpen: commandOpen });
 
   return (
     <div className="relative flex min-h-svh flex-col bg-canvas text-ink">
@@ -43,9 +47,11 @@ function PortfolioShell() {
 export function App() {
   return (
     <PreferencesProvider>
-      <SmoothScrollProvider>
-        <PortfolioShell />
-      </SmoothScrollProvider>
+      <ToastProvider>
+        <SmoothScrollProvider>
+          <PortfolioShell />
+        </SmoothScrollProvider>
+      </ToastProvider>
     </PreferencesProvider>
   );
 }
