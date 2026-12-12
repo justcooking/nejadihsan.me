@@ -6,9 +6,11 @@ import {
   EngineeringNotes,
   type EngineeringNoteId,
 } from './components/sections/EngineeringNotes';
+import { FirstPrinciples } from './components/sections/FirstPrinciples';
 import { Hero } from './components/sections/Hero';
 import { ProjectsBento } from './components/sections/ProjectsBento';
 import { CommandPalette } from './components/ui/CommandPalette';
+import { ScrollTachometer } from './components/ui/ScrollTachometer';
 import { ToastProvider } from './components/ui/ToastProvider';
 import { PreferencesProvider } from './context/PreferencesContext';
 import { useGlobalShortcuts } from './hooks/useGlobalShortcuts';
@@ -35,9 +37,11 @@ function PortfolioShell() {
       />
 
       <Navbar onOpenCommandPalette={() => setCommandOpen(true)} />
+      <ScrollTachometer />
 
       <main className="relative z-10 flex-1">
         <Hero onOpenCommandPalette={() => setCommandOpen(true)} />
+        <FirstPrinciples />
         <ProjectsBento />
         <EngineeringNotes
           expandedNoteId={expandedNoteId}
