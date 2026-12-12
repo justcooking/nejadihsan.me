@@ -21,6 +21,7 @@ import {
   useRef,
   useState,
   type PointerEvent,
+  type ReactNode,
 } from 'react';
 import { snappySpring, useMotionPreferences } from '../../config/motion';
 import { usePreferences } from '../../context/PreferencesContext';
@@ -570,7 +571,7 @@ function GenealogyGraphComparison() {
               </div>
               <code className="rounded-lg border border-hairline bg-canvas px-2.5 py-1.5 font-mono text-[10px] text-ink/90">
                 {simulateCycle
-                  ? 'RAISE EXCEPTION \'Ancestry cycle detected\''
+                  ? "RAISE EXCEPTION 'Ancestry cycle detected'"
                   : 'WITH RECURSIVE ancestors AS (...) · LCA = A'}
               </code>
             </>
@@ -673,7 +674,9 @@ function LiveMotionInspector() {
         >
           <Activity className="h-3 w-3 text-accent" aria-hidden="true" />
           <span>
-            {calmMode ? 'Calm Mode: ON (Click to Test 60fps)' : 'Toggle Calm Mode'}
+            {calmMode
+              ? 'Calm Mode: ON (Click to Test 60fps)'
+              : 'Toggle Calm Mode'}
           </span>
         </motion.button>
       </div>
@@ -754,7 +757,7 @@ interface NoteDefinition {
   thesis: string;
   paragraphs: readonly string[];
   codeHighlights: readonly string[];
-  renderWidget: () => React.ReactNode;
+  renderWidget: () => ReactNode;
 }
 
 const ENGINEERING_NOTES: readonly NoteDefinition[] = [
