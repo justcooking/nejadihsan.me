@@ -59,7 +59,10 @@ function buildWaveformPath(
     } else {
       // Erratic variable-reward spikes proportional to multiplier (1x–5x)
       const amp = 4 + rewardMultiplier * 2.6;
-      const primary = Math.sin(ratio * Math.PI * (6 + rewardMultiplier * 2) - phase * (4 + rewardMultiplier * 1.4));
+      const primary = Math.sin(
+        ratio * Math.PI * (6 + rewardMultiplier * 2) -
+          phase * (4 + rewardMultiplier * 1.4)
+      );
       const harmonic = Math.sin(ratio * Math.PI * 19 + phase * 7.3) * 0.45;
       const spike = Math.pow(Math.abs(primary), 2.4) * Math.sign(primary);
       y = midY + (spike + harmonic) * amp;
@@ -119,7 +122,8 @@ function CompulsiveLoopCard() {
         progress = (progress + dt * 0.16) % 1;
         phase += dt * 1.4;
       } else {
-        const jitter = 0.75 + Math.abs(Math.sin(now * 0.008 * rewardMultiplier)) * 0.9;
+        const jitter =
+          0.75 + Math.abs(Math.sin(now * 0.008 * rewardMultiplier)) * 0.9;
         const speed = (0.28 + rewardMultiplier * 0.13) * jitter;
         progress = (progress + dt * speed) % 1;
         phase += dt * (1.8 + rewardMultiplier * 0.55);
@@ -158,13 +162,15 @@ function CompulsiveLoopCard() {
           </span>
           <span
             className={cn(
-              'rounded-full border px-2.5 py-0.5 font-mono text-[10px] tabular-nums',
+              'rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-medium tabular-nums',
               frictionActive
                 ? 'border-[var(--accent-border)] bg-accent-soft text-accent'
-                : 'border-amber-500/40 bg-amber-500/12 text-amber-600 dark:text-amber-300'
+                : 'border-[var(--warn-border)] bg-[var(--warn-soft)] text-[var(--warn-ink)]'
             )}
           >
-            {frictionActive ? 'Damped · 60 BPM' : `Unfiltered · ${rewardMultiplier}x Spike`}
+            {frictionActive
+              ? 'Damped · 60 BPM'
+              : `Unfiltered · ${rewardMultiplier}x Spike`}
           </span>
         </div>
 
@@ -242,7 +248,7 @@ function CompulsiveLoopCard() {
             cx="84"
             cy="42"
             r={frictionActive ? 7 : 9}
-            fill={frictionActive ? 'var(--accent-safety)' : '#f59e0b'}
+            fill={frictionActive ? 'var(--accent-safety)' : 'var(--warn-stroke)'}
             fillOpacity={frictionActive ? 0.2 : 0.25}
           />
           <circle
@@ -250,7 +256,7 @@ function CompulsiveLoopCard() {
             cx="84"
             cy="42"
             r="3.8"
-            fill={frictionActive ? 'var(--accent-safety)' : '#f59e0b'}
+            fill={frictionActive ? 'var(--accent-safety)' : 'var(--warn-stroke)'}
           />
 
           {/* Intentional Friction Gate Overlay */}
@@ -295,7 +301,7 @@ function CompulsiveLoopCard() {
             </text>
           </motion.g>
 
-          {/* 4 Circuit Nodes */}
+          {/* 4 Circuit Nodes (opaque base prevents dashed track from bleeding through) */}
           <g>
             <rect
               x="18"
@@ -343,22 +349,28 @@ function CompulsiveLoopCard() {
               width="150"
               height="30"
               rx="15"
-              fill={
-                frictionActive
-                  ? 'var(--bg-surface)'
-                  : 'rgba(245, 158, 11, 0.12)'
+              fill="var(--bg-surface)"
+            />
+            <rect
+              x="212"
+              y="144"
+              width="150"
+              height="30"
+              rx="15"
+              fill={frictionActive ? 'var(--bg-surface)' : 'var(--warn-soft)'}
+              stroke={
+                frictionActive ? 'var(--border-strong)' : 'var(--warn-stroke)'
               }
-              stroke={frictionActive ? 'var(--border-strong)' : '#f59e0b'}
+              strokeWidth="1.2"
             />
             <text
               x="287"
               y="163"
               textAnchor="middle"
+              fill={frictionActive ? 'var(--text-primary)' : 'var(--warn-ink)'}
               className={cn(
                 'font-mono text-[10px]',
-                frictionActive
-                  ? 'fill-ink'
-                  : 'fill-amber-600 dark:fill-amber-300 font-medium'
+                !frictionActive && 'font-medium'
               )}
             >
               03 &middot; Variable Reward
@@ -392,12 +404,14 @@ function CompulsiveLoopCard() {
             <Activity
               className={cn(
                 'h-3.5 w-3.5',
-                frictionActive ? 'text-accent' : 'text-amber-500'
+                frictionActive ? 'text-accent' : 'text-[var(--warn-ink)]'
               )}
               aria-hidden="true"
             />
             <span ref={bpmRef} className="text-ink font-medium">
-              {frictionActive ? '60 BPM' : `${Math.round(78 + rewardMultiplier * 14)} BPM`}
+              {frictionActive
+                ? '60 BPM'
+                : `${Math.round(78 + rewardMultiplier * 14)} BPM`}
             </span>
           </div>
 
@@ -410,8 +424,10 @@ function CompulsiveLoopCard() {
             <path
               ref={wavePathRef}
               d={buildWaveformPath(0.6, rewardMultiplier, frictionActive)}
-              stroke={frictionActive ? 'var(--accent-safety)' : '#f59e0b'}
-              strokeWidth="1.6"
+              stroke={
+                frictionActive ? 'var(--accent-safety)' : 'var(--warn-stroke)'
+              }
+              strokeWidth="1.7"
               strokeLinecap="round"
             />
           </svg>

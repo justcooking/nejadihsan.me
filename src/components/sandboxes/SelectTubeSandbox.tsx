@@ -138,7 +138,7 @@ export function SelectTubeSandbox() {
                 </motion.button>
               ) : (
                 <div className="flex items-center gap-1.5">
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/40 bg-amber-500/12 px-3 py-1.5 font-mono text-[11px] tabular-nums text-amber-600 dark:text-amber-300">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--warn-border)] bg-[var(--warn-soft)] px-3 py-1.5 font-mono text-[11px] font-medium tabular-nums text-[var(--warn-ink)]">
                     <Clock className="h-3 w-3 shrink-0" aria-hidden="true" />
                     <span>
                       2h Cooling-Off Lock &middot;{' '}

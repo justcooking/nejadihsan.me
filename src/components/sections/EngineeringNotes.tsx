@@ -235,9 +235,9 @@ function GenealogyGraphComparison() {
             whileTap={calmMode ? undefined : { scale: 0.96 }}
             transition={snappySpring}
             className={cn(
-              'inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[10px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent',
+              'inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[10px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent',
               simulateCycle
-                ? 'border-amber-500/45 bg-amber-500/12 text-amber-600 dark:text-amber-300'
+                ? 'border-[var(--warn-border)] bg-[var(--warn-soft)] text-[var(--warn-ink)]'
                 : 'border-hairline bg-surface text-muted hover:border-hairline-strong hover:text-ink'
             )}
           >
@@ -283,8 +283,8 @@ function GenealogyGraphComparison() {
                 y1="74"
                 x2="96"
                 y2="128"
-                stroke="#f59e0b"
-                strokeWidth="1.4"
+                stroke="var(--warn-stroke)"
+                strokeWidth="1.5"
                 strokeDasharray="4 3"
               />
               <line
@@ -292,8 +292,8 @@ function GenealogyGraphComparison() {
                 y1="74"
                 x2="244"
                 y2="128"
-                stroke="#f59e0b"
-                strokeWidth="1.4"
+                stroke="var(--warn-stroke)"
+                strokeWidth="1.5"
                 strokeDasharray="4 3"
               />
 
@@ -353,21 +353,31 @@ function GenealogyGraphComparison() {
                 Parent C
               </text>
 
-              {/* Duplicated child nodes */}
+              {/* Duplicated child nodes (opaque base + warn tint) */}
               <rect
                 x="44"
                 y="116"
                 width="104"
                 height="24"
                 rx="12"
-                fill="rgba(245, 158, 11, 0.12)"
-                stroke="#f59e0b"
+                fill="var(--bg-canvas)"
+              />
+              <rect
+                x="44"
+                y="116"
+                width="104"
+                height="24"
+                rx="12"
+                fill="var(--warn-soft)"
+                stroke="var(--warn-stroke)"
+                strokeWidth="1.2"
               />
               <text
                 x="96"
                 y="132"
                 textAnchor="middle"
-                className="fill-amber-600 dark:fill-amber-300 font-mono text-[10px]"
+                fill="var(--warn-ink)"
+                className="font-mono text-[10px] font-medium"
               >
                 Child X (Dup #1)
               </text>
@@ -378,14 +388,24 @@ function GenealogyGraphComparison() {
                 width="104"
                 height="24"
                 rx="12"
-                fill="rgba(245, 158, 11, 0.12)"
-                stroke="#f59e0b"
+                fill="var(--bg-canvas)"
+              />
+              <rect
+                x="192"
+                y="116"
+                width="104"
+                height="24"
+                rx="12"
+                fill="var(--warn-soft)"
+                stroke="var(--warn-stroke)"
+                strokeWidth="1.2"
               />
               <text
                 x="244"
                 y="132"
                 textAnchor="middle"
-                className="fill-amber-600 dark:fill-amber-300 font-mono text-[10px]"
+                fill="var(--warn-ink)"
+                className="font-mono text-[10px] font-medium"
               >
                 Child X (Dup #2)
               </text>
@@ -436,13 +456,21 @@ function GenealogyGraphComparison() {
                 <path
                   d="M 218 128 C 316 128, 316 26, 214 26"
                   fill="none"
-                  stroke="#ef4444"
+                  stroke="var(--danger-stroke)"
                   strokeWidth="1.6"
                   strokeDasharray="4 3"
                 />
               )}
 
               {/* Root */}
+              <rect
+                x="126"
+                y="14"
+                width="88"
+                height="24"
+                rx="12"
+                fill="var(--bg-canvas)"
+              />
               <rect
                 x="126"
                 y="14"
@@ -506,6 +534,14 @@ function GenealogyGraphComparison() {
                 width="104"
                 height="24"
                 rx="12"
+                fill="var(--bg-canvas)"
+              />
+              <rect
+                x="118"
+                y="116"
+                width="104"
+                height="24"
+                rx="12"
                 fill="var(--accent-safety-soft)"
                 stroke="var(--accent-safety)"
                 strokeWidth="1.4"
@@ -527,7 +563,7 @@ function GenealogyGraphComparison() {
           {modelMode === 'naive-tree' ? (
             <>
               <div className="space-y-1.5">
-                <div className="inline-flex items-center gap-1.5 font-mono text-[11px] font-medium text-amber-600 dark:text-amber-300">
+                <div className="inline-flex items-center gap-1.5 font-mono text-[11px] font-medium text-[var(--warn-ink)]">
                   <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Single-Parent Tree Breaks</span>
                 </div>
@@ -548,7 +584,7 @@ function GenealogyGraphComparison() {
                   className={cn(
                     'inline-flex items-center gap-1.5 font-mono text-[11px] font-medium',
                     simulateCycle
-                      ? 'text-red-500 dark:text-red-400'
+                      ? 'text-[var(--danger-ink)]'
                       : 'text-accent'
                   )}
                 >
