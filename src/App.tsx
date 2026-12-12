@@ -6,6 +6,7 @@ import {
   EngineeringNotes,
   type EngineeringNoteId,
 } from './components/sections/EngineeringNotes';
+import { ContactSection } from './components/sections/ContactSection';
 import { FirstPrinciples } from './components/sections/FirstPrinciples';
 import { Hero } from './components/sections/Hero';
 import { ProjectsBento } from './components/sections/ProjectsBento';
@@ -66,6 +67,7 @@ function PortfolioShell() {
           expandedNoteId={expandedNoteId}
           onExpandedNoteChange={setExpandedNoteId}
         />
+        <ContactSection />
       </main>
 
       <div className="relative z-10">
