@@ -12,8 +12,8 @@ import {
   Terminal,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { useCallback, useEffect, useState } from 'react';
-import { calmTransition, easeOutExpo } from '../../config/motion';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { easeOutExpo } from '../../config/motion';
 import { usePreferences } from '../../context/PreferencesContext';
 import { cn } from '../../lib/utils';
 import { useSmoothScroll } from '../providers/SmoothScrollProvider';
@@ -27,10 +27,20 @@ interface CommandPaletteProps {
 const CONTACT_EMAIL = 'hello@nejadihsan.me';
 const GITHUB_URL = 'https://github.com/nejadihsan';
 
+const CALM_PALETTE_TRANSITION = {
+  duration: 0.08,
+  ease: 'easeOut',
+} as const;
+
+const STANDARD_PALETTE_TRANSITION = {
+  duration: 0.14,
+  ease: easeOutExpo,
+} as const;
+
 export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
   const { theme, setTheme, calmMode, toggleCalmMode } = usePreferences();
   const { scrollTo } = useSmoothScroll();
-  const [copiedEmail, setCopiedEmail] = useState(false);
+  const [copiedEmail, setCopiedEmail] = useState<boolean>(false);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -69,11 +79,15 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
     window.open(GITHUB_URL, '_blank', 'noopener,noreferrer');
   }, [onOpenChange]);
 
+  const dialogTransition = calmMode
+    ? CALM_PALETTE_TRANSITION
+    : STANDARD_PALETTE_TRANSITION;
+
   return (
     <AnimatePresence>
       {open && (
         <div
-          className="fixed inset-0 z-50 flex items-start justify-center pt-[16vh] px-4"
+          className="fixed inset-0 z-50 flex items-start justify-center px-4 pt-[16vh]"
           role="dialog"
           aria-modal="true"
           aria-label="Command palette"
@@ -82,68 +96,62 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={calmMode ? calmTransition : { duration: 0.16 }}
+            transition={dialogTransition}
             onClick={() => onOpenChange(false)}
             className="fixed inset-0 bg-[var(--backdrop-scrim)] backdrop-blur-xs"
           />
 
           <motion.div
-            initial={
-              calmMode
-                ? { opacity: 0 }
-                : { opacity: 0, scale: 0.98, y: -8 }
-            }
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={
-              calmMode
-                ? { opacity: 0 }
-                : { opacity: 0, scale: 0.98, y: -6 }
-            }
-            transition={
-              calmMode
-                ? calmTransition
-                : { duration: 0.2, ease: easeOutExpo }
-            }
+            initial={calmMode ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
+            animate={calmMode ? { opacity: 1 } : { opacity: 1, scale: 1 }}
+            exit={calmMode ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
+            transition={dialogTransition}
             className={cn(
               'relative z-10 w-full max-w-lg overflow-hidden rounded-2xl',
-              'border border-hairline bg-surface shadow-[0_24px_64px_rgba(0,0,0,0.35)]'
+              'border border-hairline-strong bg-surface shadow-[0_24px_64px_rgba(0,0,0,0.35)]'
             )}
           >
             <Command label="Portfolio command menu" className="w-full">
               <div className="flex items-center border-b border-hairline px-4">
-                <Terminal className="mr-2.5 h-4 w-4 shrink-0 text-muted" />
+                <Terminal
+                  className="mr-2.5 h-4 w-4 shrink-0 text-muted"
+                  aria-hidden="true"
+                />
                 <Command.Input
                   autoFocus
                   placeholder="Type a command or search..."
                   className="h-12 w-full bg-transparent text-sm text-ink placeholder:text-muted focus:outline-none"
                 />
-                <kbd className="hidden sm:inline-flex items-center rounded border border-hairline px-1.5 py-0.5 font-mono text-[10px] text-muted">
+                <kbd className="hidden sm:inline-flex items-center rounded border border-hairline bg-canvas/80 px-1.5 py-0.5 font-mono text-[10px] leading-none text-muted shadow-[0_1px_0_var(--border-subtle)]">
                   ESC
                 </kbd>
               </div>
 
               <Command.List className="max-h-[340px] overflow-y-auto p-2">
-                <Command.Empty className="py-8 text-center text-xs font-mono text-muted">
+                <Command.Empty className="py-8 text-center font-mono text-xs text-muted">
                   No matching commands found.
                 </Command.Empty>
 
                 <Command.Group
                   heading="Navigation"
-                  className="px-2 py-1.5 text-[11px] font-mono uppercase tracking-wider text-muted"
+                  className="px-2 py-1.5 font-mono text-[11px] uppercase tracking-wider text-muted"
                 >
                   <CommandItem
+                    calmMode={calmMode}
                     onSelect={() => handleNavigate('#hero')}
                     icon={<Compass className="h-4 w-4" />}
                     label="Overview & Focus"
                     shortcut="01"
                   />
                   <CommandItem
+                    calmMode={calmMode}
                     onSelect={() => handleNavigate('#work')}
                     icon={<Layers className="h-4 w-4" />}
                     label="Projects & Interactive Sandboxes"
                     shortcut="02"
                   />
                   <CommandItem
+                    calmMode={calmMode}
                     onSelect={() => handleNavigate('#telemetry')}
                     icon={<Terminal className="h-4 w-4" />}
                     label="Telemetry & Ethos"
@@ -153,9 +161,10 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
 
                 <Command.Group
                   heading="Preferences & Wellness"
-                  className="mt-1 px-2 py-1.5 text-[11px] font-mono uppercase tracking-wider text-muted"
+                  className="mt-1 px-2 py-1.5 font-mono text-[11px] uppercase tracking-wider text-muted"
                 >
                   <CommandItem
+                    calmMode={calmMode}
                     onSelect={() => {
                       toggleCalmMode();
                       onOpenChange(false);
@@ -169,6 +178,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
                     shortcut={calmMode ? 'ON' : 'OFF'}
                   />
                   <CommandItem
+                    calmMode={calmMode}
                     onSelect={() => {
                       setTheme(theme === 'dark' ? 'warm' : 'dark');
                       onOpenChange(false);
@@ -191,9 +201,10 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
 
                 <Command.Group
                   heading="Connect"
-                  className="mt-1 px-2 py-1.5 text-[11px] font-mono uppercase tracking-wider text-muted"
+                  className="mt-1 px-2 py-1.5 font-mono text-[11px] uppercase tracking-wider text-muted"
                 >
                   <CommandItem
+                    calmMode={calmMode}
                     onSelect={handleCopyEmail}
                     icon={
                       copiedEmail ? (
@@ -209,6 +220,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
                     }
                   />
                   <CommandItem
+                    calmMode={calmMode}
                     onSelect={() => {
                       onOpenChange(false);
                       window.location.href = `mailto:${CONTACT_EMAIL}`;
@@ -218,6 +230,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
                     trailing={<ArrowUpRight className="h-3.5 w-3.5 text-muted" />}
                   />
                   <CommandItem
+                    calmMode={calmMode}
                     onSelect={handleOpenGitHub}
                     icon={<GitHubIcon className="h-4 w-4" />}
                     label="Open GitHub Profile"
@@ -225,6 +238,24 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
                   />
                 </Command.Group>
               </Command.List>
+
+              <div className="flex items-center justify-between border-t border-hairline bg-canvas/40 px-4 py-2 font-mono text-[10px] text-muted">
+                <span className="flex items-center gap-3">
+                  <span className="inline-flex items-center gap-1">
+                    <kbd className="rounded border border-hairline bg-surface px-1 py-0.5 text-[9px] text-ink/80">
+                      ↑↓
+                    </kbd>
+                    <span>Navigate</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <kbd className="rounded border border-hairline bg-surface px-1 py-0.5 text-[9px] text-ink/80">
+                      ↵
+                    </kbd>
+                    <span>Select</span>
+                  </span>
+                </span>
+                <span>{calmMode ? 'Calm Mode Active' : 'Command Menu'}</span>
+              </div>
             </Command>
           </motion.div>
         </div>
@@ -234,14 +265,16 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
 }
 
 interface CommandItemProps {
-  icon: React.ReactNode;
+  calmMode: boolean;
+  icon: ReactNode;
   label: string;
   shortcut?: string;
-  trailing?: React.ReactNode;
+  trailing?: ReactNode;
   onSelect: () => void;
 }
 
 function CommandItem({
+  calmMode,
   icon,
   label,
   shortcut,
@@ -252,17 +285,33 @@ function CommandItem({
     <Command.Item
       onSelect={onSelect}
       className={cn(
-        'flex items-center justify-between rounded-lg px-3 py-2.5 text-sm text-ink',
-        'cursor-pointer select-none transition-colors',
+        'group relative flex cursor-pointer select-none items-center justify-between rounded-lg py-2.5 pl-3.5 pr-3 text-sm text-ink outline-none',
         'aria-selected:bg-surface-hover data-[selected=true]:bg-surface-hover'
       )}
     >
+      {/* 2px emerald left accent bar on active/selected row */}
+      <span
+        aria-hidden="true"
+        className={cn(
+          'pointer-events-none absolute bottom-1.5 left-0 top-1.5 w-[2px] rounded-full bg-[#10B981] opacity-0',
+          calmMode
+            ? 'transition-opacity duration-75 ease-out'
+            : 'scale-y-75 transition-[opacity,transform] duration-100 ease-out group-aria-selected:scale-y-100 group-data-[selected=true]:scale-y-100',
+          'group-aria-selected:opacity-100 group-data-[selected=true]:opacity-100'
+        )}
+      />
+
       <span className="flex items-center gap-3">
-        <span className="text-muted">{icon}</span>
+        <span className="text-muted group-aria-selected:text-ink group-data-[selected=true]:text-ink">
+          {icon}
+        </span>
         <span>{label}</span>
       </span>
+
       {shortcut && (
-        <span className="font-mono text-[11px] text-muted">{shortcut}</span>
+        <kbd className="rounded border border-hairline bg-canvas/70 px-1.5 py-0.5 font-mono text-[10px] leading-none text-muted">
+          {shortcut}
+        </kbd>
       )}
       {trailing}
     </Command.Item>

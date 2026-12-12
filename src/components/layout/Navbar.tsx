@@ -1,6 +1,12 @@
-import { Command, Moon, ShieldCheck, Sun } from 'lucide-react';
-import { motion } from 'motion/react';
-import { useMotionPreferences } from '../../config/motion';
+import { Command, Moon, Sun } from 'lucide-react';
+import {
+  AnimatePresence,
+  motion,
+  useMotionValueEvent,
+  useScroll,
+} from 'motion/react';
+import { useEffect, useState } from 'react';
+import { snappySpring } from '../../config/motion';
 import { usePreferences } from '../../context/PreferencesContext';
 import { cn } from '../../lib/utils';
 import { useSmoothScroll } from '../providers/SmoothScrollProvider';
@@ -10,70 +16,187 @@ interface NavbarProps {
 }
 
 const NAV_LINKS = [
-  { label: 'Overview', href: '#hero' },
-  { label: 'Work', href: '#work' },
-  { label: 'Telemetry', href: '#telemetry' },
+  { id: 'hero', label: 'Overview', href: '#hero' },
+  { id: 'work', label: 'Work', href: '#work' },
+  { id: 'telemetry', label: 'Telemetry', href: '#telemetry' },
 ] as const;
+
+type NavHref = (typeof NAV_LINKS)[number]['href'];
+
+const CALM_FADE = { duration: 0.08, ease: 'easeOut' } as const;
+
+function useIsMacPlatform(): boolean {
+  const [isMac, setIsMac] = useState<boolean>(true);
+
+  useEffect(() => {
+    const source = navigator.platform || navigator.userAgent;
+    setIsMac(/Mac|iPhone|iPad|iPod/i.test(source));
+  }, []);
+
+  return isMac;
+}
 
 export function Navbar({ onOpenCommandPalette }: NavbarProps) {
   const { theme, toggleTheme, calmMode, toggleCalmMode } = usePreferences();
-  const { snappy, calmMode: isCalm } = useMotionPreferences();
   const { scrollTo } = useSmoothScroll();
+  const { scrollY } = useScroll();
+  const isMac = useIsMacPlatform();
+
+  const [isScrolled, setIsScrolled] = useState<boolean>(false);
+  const [activeHref, setActiveHref] = useState<NavHref>('#hero');
+  const [hoveredHref, setHoveredHref] = useState<NavHref | null>(null);
+
+  useMotionValueEvent(scrollY, 'change', (latest) => {
+    const nextScrolled = latest > 48;
+    setIsScrolled((prev) => (prev === nextScrolled ? prev : nextScrolled));
+  });
+
+  useEffect(() => {
+    const sections = NAV_LINKS.map((link) =>
+      document.getElementById(link.id)
+    ).filter((el): el is HTMLElement => el !== null);
+
+    if (sections.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+
+        if (visible.length > 0) {
+          const id = visible[0].target.id;
+          const match = NAV_LINKS.find((link) => link.id === id);
+          if (match) {
+            setActiveHref(match.href);
+          }
+        }
+      },
+      {
+        rootMargin: '-25% 0px -55% 0px',
+        threshold: [0.1, 0.35, 0.6],
+      }
+    );
+
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, []);
+
+  const pillTarget: NavHref = hoveredHref ?? activeHref;
+  const tapMotion = calmMode ? undefined : { scale: 0.96 };
+  const pillTransition = calmMode ? CALM_FADE : snappySpring;
 
   return (
-    <header className="fixed inset-x-0 top-4 z-40 flex justify-center px-4 pointer-events-none">
+    <header className="pointer-events-none fixed inset-x-0 top-4 z-40 flex justify-center px-4">
       <nav
         aria-label="Primary"
         className={cn(
-          'pointer-events-auto flex items-center gap-1.5 sm:gap-2 rounded-full',
-          'border border-hairline bg-[var(--glass-bg)] backdrop-blur-md',
-          'px-2.5 py-1.5 shadow-[0_8px_32px_rgba(0,0,0,0.12)]'
+          'pointer-events-auto relative flex items-center gap-1.5 sm:gap-2 rounded-full border bg-[var(--glass-bg)]',
+          isScrolled
+            ? 'px-2 py-1.5 backdrop-blur-md border-hairline-strong shadow-[0_12px_36px_rgba(0,0,0,0.22)]'
+            : 'px-3 py-1.5 backdrop-blur-sm border-hairline shadow-[0_6px_24px_rgba(0,0,0,0.1)]'
         )}
       >
-        <button
+        {/* Crisp 1px specular top-edge highlight on scroll compression */}
+        <span
+          aria-hidden="true"
+          className={cn(
+            'pointer-events-none absolute inset-x-6 -top-px h-px bg-gradient-to-r from-transparent via-ink/25 to-transparent transition-opacity duration-150',
+            isScrolled ? 'opacity-100' : 'opacity-0'
+          )}
+        />
+
+        <motion.button
           type="button"
-          onClick={() => scrollTo('#hero')}
-          className="flex items-center gap-2 rounded-full px-2.5 py-1 text-xs font-mono tracking-tight text-ink hover:bg-surface-hover transition-colors cursor-pointer"
+          onClick={() => {
+            setActiveHref('#hero');
+            scrollTo('#hero');
+          }}
+          whileTap={tapMotion}
+          transition={pillTransition}
+          className="flex cursor-pointer items-center gap-2 rounded-full px-2.5 py-1 font-mono text-xs tracking-tight text-ink hover:bg-surface-hover"
         >
           <span
             aria-hidden="true"
             className="h-2 w-2 rounded-full bg-accent"
           />
           <span className="font-medium">nejadihsan.me</span>
-        </button>
+        </motion.button>
 
-        <div className="hidden sm:flex items-center border-l border-hairline pl-2 gap-0.5">
-          {NAV_LINKS.map((item) => (
-            <button
-              key={item.href}
-              type="button"
-              onClick={() => scrollTo(item.href)}
-              className="rounded-full px-3 py-1 text-xs font-medium text-muted hover:text-ink hover:bg-surface-hover transition-colors cursor-pointer"
-            >
-              {item.label}
-            </button>
-          ))}
+        <div
+          onMouseLeave={() => setHoveredHref(null)}
+          className="hidden sm:flex items-center gap-0.5 border-l border-hairline pl-2"
+        >
+          {NAV_LINKS.map((item) => {
+            const isActive = activeHref === item.href;
+            const isHighlighted = pillTarget === item.href;
+
+            return (
+              <button
+                key={item.href}
+                type="button"
+                onClick={() => {
+                  setActiveHref(item.href);
+                  scrollTo(item.href);
+                }}
+                onMouseEnter={() => setHoveredHref(item.href)}
+                onFocus={() => setHoveredHref(item.href)}
+                onBlur={() => setHoveredHref(null)}
+                aria-current={isActive ? 'page' : undefined}
+                className={cn(
+                  'relative cursor-pointer rounded-full px-3 py-1 text-xs font-medium outline-none focus-visible:ring-1 focus-visible:ring-accent',
+                  isHighlighted ? 'text-ink' : 'text-muted hover:text-ink'
+                )}
+              >
+                {isHighlighted && (
+                  <motion.span
+                    layoutId="nav-pill"
+                    aria-hidden="true"
+                    transition={pillTransition}
+                    className="absolute inset-0 z-0 rounded-full border border-hairline bg-surface-hover"
+                  />
+                )}
+                <span className="relative z-10">{item.label}</span>
+              </button>
+            );
+          })}
         </div>
 
         <div className="flex items-center gap-1 border-l border-hairline pl-1.5 sm:pl-2">
+          {/* Digital wellness Calm Mode badge */}
           <motion.button
             type="button"
             onClick={toggleCalmMode}
             aria-pressed={calmMode}
             aria-label={calmMode ? 'Disable Calm Mode' : 'Enable Calm Mode'}
-            whileTap={isCalm ? undefined : { scale: 0.96 }}
-            transition={snappy}
+            whileTap={tapMotion}
+            transition={pillTransition}
             className={cn(
-              'flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-mono transition-colors cursor-pointer border',
+              'flex cursor-pointer items-center gap-2 rounded-full border px-2.5 py-1 font-mono text-[11px] tracking-tight',
               calmMode
-                ? 'border-accent/40 bg-accent-soft text-accent'
-                : 'border-transparent text-muted hover:text-ink hover:bg-surface-hover'
+                ? 'border-[#10B981]/35 bg-accent-soft text-accent'
+                : 'border-hairline bg-surface/60 text-muted hover:border-hairline-strong hover:text-ink'
             )}
           >
-            <ShieldCheck className="h-3.5 w-3.5" />
-            <span>Calm Mode</span>
+            <span
+              aria-hidden="true"
+              className="relative flex h-2 w-2 items-center justify-center"
+            >
+              {/* Static halo when Calm Mode is active so Calm Mode never animates ambient motion */}
+              {calmMode && (
+                <span className="absolute inset-0 scale-150 rounded-full bg-[#10B981]/25" />
+              )}
+              <span
+                className={cn(
+                  'relative h-1.5 w-1.5 rounded-full',
+                  calmMode ? 'bg-[#10B981]' : 'bg-muted/50'
+                )}
+              />
+            </span>
+            <span>Calm</span>
           </motion.button>
 
+          {/* Theme Toggle with spring icon morph */}
           <motion.button
             type="button"
             onClick={toggleTheme}
@@ -82,27 +205,61 @@ export function Navbar({ onOpenCommandPalette }: NavbarProps) {
                 ? 'Switch to Warm Parchment theme'
                 : 'Switch to Cinema-Dark theme'
             }
-            whileTap={isCalm ? undefined : { scale: 0.94 }}
-            transition={snappy}
-            className="flex h-7 w-7 items-center justify-center rounded-full text-muted hover:text-ink hover:bg-surface-hover transition-colors cursor-pointer"
+            whileTap={calmMode ? undefined : { scale: 0.92 }}
+            transition={pillTransition}
+            className="relative flex h-7 w-7 cursor-pointer items-center justify-center overflow-hidden rounded-full text-muted hover:bg-surface-hover hover:text-ink"
           >
-            {theme === 'dark' ? (
-              <Sun className="h-3.5 w-3.5" />
-            ) : (
-              <Moon className="h-3.5 w-3.5" />
-            )}
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.span
+                key={theme}
+                initial={
+                  calmMode
+                    ? { opacity: 0 }
+                    : {
+                        opacity: 0,
+                        rotate: theme === 'dark' ? -90 : 90,
+                        scale: 0.65,
+                      }
+                }
+                animate={
+                  calmMode
+                    ? { opacity: 1 }
+                    : { opacity: 1, rotate: 0, scale: 1 }
+                }
+                exit={
+                  calmMode
+                    ? { opacity: 0 }
+                    : {
+                        opacity: 0,
+                        rotate: theme === 'dark' ? 90 : -90,
+                        scale: 0.65,
+                      }
+                }
+                transition={pillTransition}
+                className="flex items-center justify-center"
+              >
+                {theme === 'dark' ? (
+                  <Sun className="h-3.5 w-3.5" />
+                ) : (
+                  <Moon className="h-3.5 w-3.5" />
+                )}
+              </motion.span>
+            </AnimatePresence>
           </motion.button>
 
+          {/* Command Palette trigger with keycap badge */}
           <motion.button
             type="button"
             onClick={onOpenCommandPalette}
             aria-label="Open command palette"
-            whileTap={isCalm ? undefined : { scale: 0.96 }}
-            transition={snappy}
-            className="flex items-center gap-1 rounded-full border border-hairline bg-surface px-2.5 py-1 text-[11px] font-mono text-muted hover:text-ink hover:border-hairline-strong transition-colors cursor-pointer"
+            whileTap={tapMotion}
+            transition={pillTransition}
+            className="flex cursor-pointer items-center gap-1.5 rounded-full border border-hairline bg-surface pl-2 pr-1.5 py-1 text-[11px] font-mono text-muted hover:border-hairline-strong hover:text-ink"
           >
-            <Command className="h-3 w-3" />
-            <span>K</span>
+            <Command className="h-3 w-3 shrink-0" aria-hidden="true" />
+            <kbd className="inline-flex items-center rounded border border-hairline bg-canvas/90 px-1.5 py-0.5 font-mono text-[10px] leading-none text-ink/80 shadow-[0_1px_0_var(--border-subtle)]">
+              {isMac ? '⌘K' : 'Ctrl K'}
+            </kbd>
           </motion.button>
         </div>
       </nav>
