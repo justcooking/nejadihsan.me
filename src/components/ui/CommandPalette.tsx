@@ -12,7 +12,6 @@ import {
   Layers,
   Mail,
   Moon,
-  Radio,
   ShieldCheck,
   Smartphone,
   Sparkles,
@@ -298,9 +297,9 @@ export function CommandPalette({
                   />
                   <CommandItem
                     calmMode={calmMode}
-                    onSelect={() => handleNavigate('#off-clock')}
-                    icon={<Radio className="h-4 w-4" />}
-                    label="Beyond the Terminal & Manifesto"
+                    onSelect={() => handleNavigate('#telemetry')}
+                    icon={<Terminal className="h-4 w-4" />}
+                    label="Telemetry & Ethos"
                     shortcut="04"
                   />
                 </Command.Group>

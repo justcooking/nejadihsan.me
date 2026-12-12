@@ -3,7 +3,7 @@ import { usePreferences } from '../../context/PreferencesContext';
 import { cn } from '../../lib/utils';
 import { useSmoothScroll } from '../providers/SmoothScrollProvider';
 
-type GearNumber = 0 | 1 | 2 | 3 | 4 | 5 | 6;
+type GearNumber = 0 | 1 | 2 | 3 | 4;
 
 interface SectionDot {
   id: string;
@@ -17,16 +17,11 @@ const SECTION_DOTS: readonly SectionDot[] = [
   { id: 'work', label: 'Work', href: '#work' },
   { id: 'mind', label: 'Mind & Logic', href: '#mind' },
   { id: 'craft', label: 'Craft', href: '#craft' },
-  {
-    id: 'off-clock',
-    label: 'Off-Clock',
-    href: '#off-clock',
-    fallbackHref: '#telemetry',
-  },
+  { id: 'telemetry', label: 'Telemetry', href: '#telemetry' },
 ] as const;
 
 /* -------------------------------------------------------------------------- */
-/* 6-Speed Sequential Transmission & RPM Physics Constants                    */
+/* Sequential Transmission & RPM Physics Constants                            */
 /* -------------------------------------------------------------------------- */
 
 const IDLE_RPM = 1150;
@@ -51,13 +46,11 @@ const GEAR_RATIOS: Record<GearNumber, number> = {
   2: 2.32,
   3: 1.78,
   4: 1.44,
-  5: 1.21,
-  6: 1.04,
 };
 
 const TOTAL_SEGMENTS = 24;
 const AMBER_START_INDEX = 18;
-const REDLINE_START_INDEX = 20; // Top 4 segments (20..23)
+const REDLINE_START_INDEX = 20;
 
 interface PhysicsState {
   gear: GearNumber;
@@ -92,7 +85,6 @@ export function ScrollTachometer() {
   const { scrollTo } = useSmoothScroll();
   const [activeSectionId, setActiveSectionId] = useState<string>('hero');
 
-  // Direct DOM refs for 60fps zero-re-render telemetry updates
   const gearTextRef = useRef<HTMLSpanElement | null>(null);
   const shiftLedRef = useRef<HTMLSpanElement | null>(null);
   const velBarRef = useRef<HTMLDivElement | null>(null);
@@ -119,7 +111,6 @@ export function ScrollTachometer() {
 
   const paintCluster = useCallback(
     (gear: GearNumber, displayVelocity: number, rpm: number, now: number) => {
-      // Gear readout
       if (gearTextRef.current) {
         const nextGearText = formatGear(gear);
         if (gearTextRef.current.textContent !== nextGearText) {
@@ -133,7 +124,6 @@ export function ScrollTachometer() {
               : 'var(--text-primary)';
       }
 
-      // Shift-Light LED pill
       if (shiftLedRef.current) {
         if (rpm >= REDLINE_RPM) {
           const pulse = 0.55 + 0.45 * Math.sin(now * 0.045);
@@ -152,7 +142,6 @@ export function ScrollTachometer() {
         }
       }
 
-      // Left VEL bar (GPU scaleY) + digital readout
       const clampedVel = Math.max(0, Math.min(240, displayVelocity));
       if (velBarRef.current) {
         const scale = Math.max(0.02, Math.min(1, clampedVel / 220));
@@ -165,7 +154,6 @@ export function ScrollTachometer() {
         }
       }
 
-      // Right 24-segment RPM bar + numeric readout
       const litSegments = Math.round(
         (Math.max(0, Math.min(MAX_RPM, rpm)) / MAX_RPM) * TOTAL_SEGMENTS
       );
@@ -195,7 +183,6 @@ export function ScrollTachometer() {
     []
   );
 
-  // Coupled 6-Speed Transmission + RPM rAF loop (wakes on scroll, sleeps at idle)
   useEffect(() => {
     if (calmMode) {
       if (rafIdRef.current !== null) {
@@ -230,7 +217,6 @@ export function ScrollTachometer() {
       const alpha = 1 - Math.pow(1 - 0.18, dt * 60);
       state.speedPxPerSec += (instantPxPerSec - state.speedPxPerSec) * alpha;
 
-      // Clean zero snap for tiny sub-pixel drift
       if (deltaY === 0 && state.speedPxPerSec < 1.5) {
         state.speedPxPerSec = 0;
       }
@@ -240,7 +226,6 @@ export function ScrollTachometer() {
       state.displayVelocity +=
         (targetVelocity - state.displayVelocity) * Math.min(1, dt * 14);
 
-      // Engage Gear 1 when scrolling starts from Neutral
       if (state.gear === 0 && state.speedPxPerSec > 35) {
         state.gear = 1;
         state.lastShiftAt = now;
@@ -248,7 +233,6 @@ export function ScrollTachometer() {
         state.neutralSince = null;
       }
 
-      // Decay auto-blipper rev-match offset over 110ms
       if (state.blipRpm > 0) {
         const decayFactor = Math.exp(-(dt * 1000) / REV_MATCH_DECAY_MS);
         state.blipRpm *= decayFactor;
@@ -257,7 +241,6 @@ export function ScrollTachometer() {
         }
       }
 
-      // Compute target RPM from coupled gear ratio
       let targetRpm = 0;
       if (state.gear > 0) {
         const speedScalar = Math.min(2.85, state.speedPxPerSec / 1680);
@@ -266,22 +249,19 @@ export function ScrollTachometer() {
           speedScalar * 3750 * GEAR_RATIOS[state.gear] +
           state.blipRpm;
 
-        // 6th-gear Redline Rev-Limiter bounce (10,500–11,850 ± 110 RPM)
-        if (state.gear === 6 && targetRpm > LIMITER_CEILING_RPM) {
+        if (state.gear === 4 && targetRpm > LIMITER_CEILING_RPM) {
           targetRpm =
             LIMITER_CEILING_RPM + Math.sin(now * 0.095) * LIMITER_BOUNCE_RPM;
         } else {
           targetRpm = Math.min(MAX_RPM, targetRpm);
         }
 
-        // Responsive needle tracking (faster rise, slightly damped fall)
         const rpmResponse = targetRpm > state.rpm ? 18 : 11;
         state.rpm += (targetRpm - state.rpm) * Math.min(1, dt * rpmResponse);
 
-        // Sequential Upshift (1 -> 6) with 160ms cooldown
         if (
           state.rpm >= UPSHIFT_RPM &&
-          state.gear < 6 &&
+          state.gear < 4 &&
           now - state.lastShiftAt >= UPSHIFT_COOLDOWN_MS
         ) {
           const prevGear = state.gear;
@@ -292,7 +272,6 @@ export function ScrollTachometer() {
           state.lastShiftAt = now;
         }
 
-        // Sequential Downshift with Auto-Blipper (6 -> 1) with 140ms cooldown
         if (
           state.rpm <= DOWNSHIFT_RPM &&
           state.gear > 1 &&
@@ -304,7 +283,6 @@ export function ScrollTachometer() {
           state.lastShiftAt = now;
         }
 
-        // Return to Neutral (1 -> N) after 420ms below 20 px/s
         if (state.speedPxPerSec < 20) {
           if (state.lowSpeedSince === null) {
             state.lowSpeedSince = now;
@@ -317,7 +295,6 @@ export function ScrollTachometer() {
           state.lowSpeedSince = null;
         }
       } else {
-        // In Neutral: smoothly settle RPM & velocity down to 000 standby
         state.rpm *= Math.exp(-dt * 7.5);
         if (state.rpm < 15) state.rpm = 0;
         if (state.displayVelocity < 0.4) state.displayVelocity = 0;
@@ -361,9 +338,8 @@ export function ScrollTachometer() {
     };
   }, [calmMode, paintCluster]);
 
-  // Passive IntersectionObserver for bottom section quick-jump dots
   useEffect(() => {
-    const observedIds = ['hero', 'work', 'mind', 'craft', 'off-clock', 'telemetry'];
+    const observedIds = ['hero', 'work', 'mind', 'craft', 'telemetry'];
     const elements = observedIds
       .map((id) => document.getElementById(id))
       .filter((el): el is HTMLElement => el !== null);
@@ -377,7 +353,7 @@ export function ScrollTachometer() {
     const observer = new IntersectionObserver(
       (entries) => {
         if (isAtBottom()) {
-          setActiveSectionId('off-clock');
+          setActiveSectionId('telemetry');
           return;
         }
 
@@ -386,8 +362,7 @@ export function ScrollTachometer() {
           .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
 
         if (visible.length > 0) {
-          const id = visible[0].target.id;
-          setActiveSectionId(id === 'telemetry' ? 'off-clock' : id);
+          setActiveSectionId(visible[0].target.id);
         }
       },
       {
@@ -400,7 +375,7 @@ export function ScrollTachometer() {
 
     const handleBounds = () => {
       if (isAtBottom()) {
-        setActiveSectionId('off-clock');
+        setActiveSectionId('telemetry');
       } else if (window.scrollY < 48) {
         setActiveSectionId('hero');
       }
@@ -428,7 +403,6 @@ export function ScrollTachometer() {
       className="hidden xl:flex fixed right-6 top-1/2 z-30 -translate-y-1/2 flex-col items-center gap-2.5 rounded-2xl border border-hairline bg-surface/85 p-3 shadow-lg backdrop-blur-md"
     >
       {calmMode ? (
-        /* Calm Mode Static Standby Badge */
         <div className="flex flex-col items-center gap-1 border-b border-hairline pb-2.5">
           <span className="font-mono text-[8px] uppercase tracking-[0.18em] text-accent">
             CALM
@@ -439,7 +413,6 @@ export function ScrollTachometer() {
         </div>
       ) : (
         <>
-          {/* Top Header: Shift-Light LED Pill + Central Gear Readout */}
           <div className="flex w-full flex-col items-center gap-1.5 border-b border-hairline pb-2">
             <span
               ref={shiftLedRef}
@@ -463,9 +436,7 @@ export function ScrollTachometer() {
             </div>
           </div>
 
-          {/* Side-by-Side Dual Vertical Gauges: VEL (Left) + RPM x1k (Right) */}
           <div className="flex items-end gap-2.5 border-b border-hairline pb-2.5">
-            {/* Left Track: VEL */}
             <div className="flex flex-col items-center gap-1">
               <span className="font-mono text-[7.5px] uppercase tracking-[0.14em] text-muted">
                 VEL
@@ -487,7 +458,6 @@ export function ScrollTachometer() {
               </span>
             </div>
 
-            {/* Right Track: 24-Segment Precision RPM x1k + Scale Ticks */}
             <div className="flex flex-col items-center gap-1">
               <span className="font-mono text-[7.5px] uppercase tracking-[0.1em] text-muted">
                 RPM&times;1k
@@ -503,7 +473,6 @@ export function ScrollTachometer() {
                   className="shrink-0"
                 >
                   {Array.from({ length: TOTAL_SEGMENTS }).map((_, index) => {
-                    // Bottom-to-top stacking: index 0 at bottom, index 23 at top
                     const y = 108 - (index + 1) * 4.5 + 0.8;
                     return (
                       <rect
@@ -523,7 +492,6 @@ export function ScrollTachometer() {
                   })}
                 </svg>
 
-                {/* Explicit RPM Scale Ticks */}
                 <div
                   aria-hidden="true"
                   className="flex h-[108px] flex-col justify-between font-mono text-[7px] leading-none tabular-nums"
@@ -549,7 +517,6 @@ export function ScrollTachometer() {
         </>
       )}
 
-      {/* Bottom Section Quick-Jump Dots */}
       <nav
         aria-label="Quick section jump"
         className="flex flex-col items-center gap-1.5 pt-0.5"
@@ -577,7 +544,6 @@ export function ScrollTachometer() {
                 )}
               />
 
-              {/* Hover Label Tooltip */}
               <span
                 aria-hidden="true"
                 className="pointer-events-none absolute right-7 whitespace-nowrap rounded-md border border-hairline bg-surface px-2 py-0.5 font-mono text-[10px] text-ink opacity-0 shadow-sm transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"

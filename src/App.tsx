@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Navbar } from './components/layout/Navbar';
 import { TelemetryFooter } from './components/layout/TelemetryFooter';
 import { SmoothScrollProvider } from './components/providers/SmoothScrollProvider';
-import { BeyondTerminal } from './components/sections/BeyondTerminal';
 import {
   EngineeringNotes,
   type EngineeringNoteId,
@@ -48,7 +47,6 @@ function PortfolioShell() {
           expandedNoteId={expandedNoteId}
           onExpandedNoteChange={setExpandedNoteId}
         />
-        <BeyondTerminal />
       </main>
 
       <div className="relative z-10">
