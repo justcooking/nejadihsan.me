@@ -42,7 +42,9 @@ interface SpecTriggerButtonProps {
 }
 
 function isProjectKey(value: string | null): value is ProjectKey {
-  return value !== null && Object.prototype.hasOwnProperty.call(CASE_STUDIES, value);
+  return (
+    value !== null && Object.prototype.hasOwnProperty.call(CASE_STUDIES, value)
+  );
 }
 
 function readSpecFromUrl(): ProjectCaseStudy | null {
@@ -78,14 +80,42 @@ function SpecTriggerButton({
   );
 }
 
-const BORDER_GLOW_STYLE = {
+/* Monochrome Machined Specular Chamfer Border */
+const SPECULAR_CHAMFER_STYLE = {
   background:
-    'radial-gradient(320px circle at var(--mouse-x, -999px) var(--mouse-y, -999px), var(--accent-glow), transparent 65%)',
+    'radial-gradient(220px circle at var(--mouse-x, -999px) var(--mouse-y, -999px), var(--specular-edge), transparent 65%)',
   maskImage:
     'linear-gradient(#000, #000) content-box, linear-gradient(#000, #000)',
   maskComposite: 'exclude',
   WebkitMaskComposite: 'xor',
 } as const;
+
+/* Whisper-faint 140px inner CAD blueprint corner reveal on hovered card */
+const CARD_CAD_MASK_STYLE = {
+  maskImage:
+    'radial-gradient(140px circle at var(--mouse-x, -999px) var(--mouse-y, -999px), #000 0%, rgba(0, 0, 0, 0.4) 55%, transparent 100%)',
+  WebkitMaskImage:
+    'radial-gradient(140px circle at var(--mouse-x, -999px) var(--mouse-y, -999px), #000 0%, rgba(0, 0, 0, 0.4) 55%, transparent 100%)',
+} as const;
+
+function CardOpticalLayers({ enabled }: { enabled: boolean }) {
+  if (!enabled) return null;
+
+  return (
+    <>
+      <div
+        aria-hidden="true"
+        style={CARD_CAD_MASK_STYLE}
+        className="bg-cad-blueprint pointer-events-none absolute inset-0 z-0 opacity-0 transition-opacity duration-200 group-hover/card:opacity-40"
+      />
+      <div
+        aria-hidden="true"
+        style={SPECULAR_CHAMFER_STYLE}
+        className="pointer-events-none absolute inset-0 z-10 rounded-2xl p-px opacity-0 transition-opacity duration-200 group-hover/bento:opacity-100"
+      />
+    </>
+  );
+}
 
 export function ProjectsBento() {
   const { fadeInUp, calmMode } = useMotionPreferences();
@@ -99,7 +129,7 @@ export function ProjectsBento() {
   const [selectedProject, setSelectedProject] =
     useState<ProjectCaseStudy | null>(readSpecFromUrl);
 
-  const isBorderGlowActive = !calmMode && hasFinePointer;
+  const isOpticalTrackingActive = !calmMode && hasFinePointer;
 
   // Sync browser Back/Forward navigation with ?spec=<id>
   useEffect(() => {
@@ -143,6 +173,15 @@ export function ProjectsBento() {
   }, []);
 
   useEffect(() => {
+    if (!isOpticalTrackingActive) {
+      cachedCardsRef.current = null;
+      if (rafIdRef.current !== null) {
+        window.cancelAnimationFrame(rafIdRef.current);
+        rafIdRef.current = null;
+      }
+      return;
+    }
+
     const invalidateCache = () => {
       cachedCardsRef.current = null;
     };
@@ -158,16 +197,16 @@ export function ProjectsBento() {
         rafIdRef.current = null;
       }
     };
-  }, []);
+  }, [isOpticalTrackingActive]);
 
   const handleGridMouseEnter = useCallback(() => {
-    if (!isBorderGlowActive) return;
+    if (!isOpticalTrackingActive) return;
     measureCards();
-  }, [isBorderGlowActive, measureCards]);
+  }, [isOpticalTrackingActive, measureCards]);
 
   const handleGridMouseMove = useCallback(
     (event: MouseEvent<HTMLDivElement>) => {
-      if (!isBorderGlowActive) return;
+      if (!isOpticalTrackingActive) return;
 
       pointerPosRef.current.x = event.clientX;
       pointerPosRef.current.y = event.clientY;
@@ -186,7 +225,7 @@ export function ProjectsBento() {
         }
       });
     },
-    [isBorderGlowActive, measureCards]
+    [isOpticalTrackingActive, measureCards]
   );
 
   const handleGridMouseLeave = useCallback(() => {
@@ -233,9 +272,9 @@ export function ProjectsBento() {
       {/* Asymmetric 6-column Bento: Row 1 (4+2), Row 2 (3+3), Row 3 (6) */}
       <div
         ref={gridRef}
-        onMouseEnter={handleGridMouseEnter}
-        onMouseMove={handleGridMouseMove}
-        onMouseLeave={handleGridMouseLeave}
+        onMouseEnter={isOpticalTrackingActive ? handleGridMouseEnter : undefined}
+        onMouseMove={isOpticalTrackingActive ? handleGridMouseMove : undefined}
+        onMouseLeave={isOpticalTrackingActive ? handleGridMouseLeave : undefined}
         className="group/bento grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-6"
       >
         {/* Row 1 Left: Select Tube (lg:col-span-4) */}
@@ -250,17 +289,11 @@ export function ProjectsBento() {
             data-bento-card="true"
             layoutId={calmMode ? undefined : `card-container-${selectTube.id}`}
             transition={calmMode ? fadeInUp.transition : gentleSpring}
-            className="relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-hairline bg-surface p-6"
+            className="group/card relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-hairline bg-surface p-6"
           >
-            {isBorderGlowActive && (
-              <div
-                aria-hidden="true"
-                style={BORDER_GLOW_STYLE}
-                className="pointer-events-none absolute inset-0 z-10 rounded-2xl p-px opacity-0 transition-opacity duration-200 group-hover/bento:opacity-100"
-              />
-            )}
+            <CardOpticalLayers enabled={isOpticalTrackingActive} />
 
-            <div className="relative z-0">
+            <div className="relative z-10">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent-border)] bg-accent-soft px-2.5 py-0.5 font-mono text-[10px] font-medium text-accent">
@@ -307,7 +340,7 @@ export function ProjectsBento() {
               <SelectTubeSandbox />
             </div>
 
-            <div className="relative z-0 mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-hairline pt-4">
+            <div className="relative z-10 mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-hairline pt-4">
               <ul className="flex flex-wrap gap-1.5" aria-label="Technologies">
                 {selectTube.tags.map((tag) => (
                   <li
@@ -343,17 +376,11 @@ export function ProjectsBento() {
             data-bento-card="true"
             layoutId={calmMode ? undefined : `card-container-${qalbanion.id}`}
             transition={calmMode ? fadeInUp.transition : gentleSpring}
-            className="relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-hairline bg-surface p-5"
+            className="group/card relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-hairline bg-surface p-5"
           >
-            {isBorderGlowActive && (
-              <div
-                aria-hidden="true"
-                style={BORDER_GLOW_STYLE}
-                className="pointer-events-none absolute inset-0 z-10 rounded-2xl p-px opacity-0 transition-opacity duration-200 group-hover/bento:opacity-100"
-              />
-            )}
+            <CardOpticalLayers enabled={isOpticalTrackingActive} />
 
-            <div className="relative z-0 flex flex-1 flex-col">
+            <div className="relative z-10 flex flex-1 flex-col">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="rounded-full border border-[var(--accent-border)] bg-accent-soft px-2 py-0.5 font-mono text-[10px] font-medium text-accent">
                   {qalbanion.visibility}
@@ -397,7 +424,7 @@ export function ProjectsBento() {
               <QalbanionSandbox />
             </div>
 
-            <div className="relative z-0 mt-4 flex items-center justify-end border-t border-hairline pt-3.5">
+            <div className="relative z-10 mt-4 flex items-center justify-end border-t border-hairline pt-3.5">
               <SpecTriggerButton
                 projectTitle={qalbanion.title}
                 calmMode={calmMode}
@@ -422,17 +449,11 @@ export function ProjectsBento() {
             data-bento-card="true"
             layoutId={calmMode ? undefined : `card-container-${ideamine.id}`}
             transition={calmMode ? fadeInUp.transition : gentleSpring}
-            className="relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-hairline bg-surface p-6"
+            className="group/card relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-hairline bg-surface p-6"
           >
-            {isBorderGlowActive && (
-              <div
-                aria-hidden="true"
-                style={BORDER_GLOW_STYLE}
-                className="pointer-events-none absolute inset-0 z-10 rounded-2xl p-px opacity-0 transition-opacity duration-200 group-hover/bento:opacity-100"
-              />
-            )}
+            <CardOpticalLayers enabled={isOpticalTrackingActive} />
 
-            <div className="relative z-0 flex flex-1 flex-col">
+            <div className="relative z-10 flex flex-1 flex-col">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1 rounded-full border border-hairline bg-canvas px-2 py-0.5 font-mono text-[10px] text-muted">
                   <Lock className="h-2.5 w-2.5" aria-hidden="true" />
@@ -465,7 +486,7 @@ export function ProjectsBento() {
               <IdeaMineSandbox />
             </div>
 
-            <div className="relative z-0 mt-4 flex items-center justify-end border-t border-hairline pt-3.5">
+            <div className="relative z-10 mt-4 flex items-center justify-end border-t border-hairline pt-3.5">
               <SpecTriggerButton
                 projectTitle={ideamine.title}
                 calmMode={calmMode}
@@ -490,17 +511,11 @@ export function ProjectsBento() {
             data-bento-card="true"
             layoutId={calmMode ? undefined : `card-container-${myroots.id}`}
             transition={calmMode ? fadeInUp.transition : gentleSpring}
-            className="relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-hairline bg-surface p-6"
+            className="group/card relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-hairline bg-surface p-6"
           >
-            {isBorderGlowActive && (
-              <div
-                aria-hidden="true"
-                style={BORDER_GLOW_STYLE}
-                className="pointer-events-none absolute inset-0 z-10 rounded-2xl p-px opacity-0 transition-opacity duration-200 group-hover/bento:opacity-100"
-              />
-            )}
+            <CardOpticalLayers enabled={isOpticalTrackingActive} />
 
-            <div className="relative z-0 flex flex-1 flex-col">
+            <div className="relative z-10 flex flex-1 flex-col">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1 rounded-full border border-hairline bg-canvas px-2 py-0.5 font-mono text-[10px] text-muted">
                   <Lock className="h-2.5 w-2.5" aria-hidden="true" />
@@ -527,7 +542,7 @@ export function ProjectsBento() {
               <MyRootsSandbox />
             </div>
 
-            <div className="relative z-0 mt-4 flex items-center justify-end border-t border-hairline pt-3.5">
+            <div className="relative z-10 mt-4 flex items-center justify-end border-t border-hairline pt-3.5">
               <SpecTriggerButton
                 projectTitle={myroots.title}
                 calmMode={calmMode}
@@ -552,17 +567,11 @@ export function ProjectsBento() {
             data-bento-card="true"
             layoutId={calmMode ? undefined : `card-container-${capturabic.id}`}
             transition={calmMode ? fadeInUp.transition : gentleSpring}
-            className="relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-hairline bg-surface p-6"
+            className="group/card relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-hairline bg-surface p-6"
           >
-            {isBorderGlowActive && (
-              <div
-                aria-hidden="true"
-                style={BORDER_GLOW_STYLE}
-                className="pointer-events-none absolute inset-0 z-10 rounded-2xl p-px opacity-0 transition-opacity duration-200 group-hover/bento:opacity-100"
-              />
-            )}
+            <CardOpticalLayers enabled={isOpticalTrackingActive} />
 
-            <div className="relative z-0">
+            <div className="relative z-10">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="inline-flex items-center gap-1 rounded-full border border-hairline bg-canvas px-2.5 py-0.5 font-mono text-[10px] text-muted">
@@ -591,7 +600,7 @@ export function ProjectsBento() {
               <CapturabicSandbox />
             </div>
 
-            <div className="relative z-0 mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-hairline pt-4">
+            <div className="relative z-10 mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-hairline pt-4">
               <ul className="flex flex-wrap gap-1.5" aria-label="Technologies">
                 {capturabic.tags.map((tag) => (
                   <li

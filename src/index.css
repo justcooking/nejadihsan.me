@@ -15,7 +15,7 @@
   --color-accent-soft: var(--accent-safety-soft);
 }
 
-/* Default — Cinema-Dark Neutral */
+/* Default — Cinema-Dark Neutral (Anodized Titanium & Crisp Zinc) */
 :root {
   --bg-canvas: #0A0A0B;
   --bg-surface: #121214;
@@ -28,6 +28,10 @@
   --accent-safety-soft: rgba(16, 185, 129, 0.12);
   --accent-border: rgba(16, 185, 129, 0.35);
   --accent-glow: rgba(16, 185, 129, 0.38);
+  --cad-grid-stroke: rgba(244, 244, 245, 0.16);
+  --cad-subgrid-stroke: rgba(244, 244, 245, 0.045);
+  --specular-edge: rgba(255, 255, 255, 0.34);
+  --specular-surface-sheen: rgba(255, 255, 255, 0.03);
   --warn-ink: #FBBF24;
   --warn-stroke: #F59E0B;
   --warn-soft: rgba(245, 158, 11, 0.14);
@@ -41,7 +45,7 @@
   color-scheme: dark;
 }
 
-/* Alternate — Warm Parchment Editorial */
+/* Alternate — Warm Parchment Editorial (Architectural Drafting Ink) */
 .theme-warm {
   --bg-canvas: #F6F5F1;
   --bg-surface: #EFECE6;
@@ -54,6 +58,10 @@
   --accent-safety-soft: rgba(5, 150, 105, 0.1);
   --accent-border: rgba(5, 150, 105, 0.32);
   --accent-glow: rgba(5, 150, 105, 0.28);
+  --cad-grid-stroke: rgba(24, 24, 27, 0.18);
+  --cad-subgrid-stroke: rgba(24, 24, 27, 0.05);
+  --specular-edge: rgba(24, 24, 27, 0.26);
+  --specular-surface-sheen: rgba(24, 24, 27, 0.025);
   --warn-ink: #92400E;
   --warn-stroke: #B45309;
   --warn-soft: rgba(180, 83, 9, 0.12);
@@ -98,6 +106,17 @@
   background-size: 24px 24px;
   mask-image: radial-gradient(ellipse 75% 65% at 50% 25%, #000 35%, transparent 100%);
   -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 25%, #000 35%, transparent 100%);
+}
+
+/* Zero-image procedural 24px x 24px CAD blueprint sub-grid + 5px intersection crosshairs */
+.bg-cad-blueprint {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M12 0V24M0 12H24' stroke='rgba(244,244,245,0.045)' stroke-width='1'/%3E%3Cpath d='M12 9.5V14.5M9.5 12H14.5' stroke='rgba(244,244,245,0.16)' stroke-width='1'/%3E%3C/svg%3E");
+  background-size: 24px 24px;
+  background-repeat: repeat;
+}
+
+.theme-warm .bg-cad-blueprint {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M12 0V24M0 12H24' stroke='rgba(24,24,27,0.05)' stroke-width='1'/%3E%3Cpath d='M12 9.5V14.5M9.5 12H14.5' stroke='rgba(24,24,27,0.18)' stroke-width='1'/%3E%3C/svg%3E");
 }
 
 /* Lightweight zero-image SVG procedural noise/grain overlay */

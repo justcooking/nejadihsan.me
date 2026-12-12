@@ -73,8 +73,8 @@ const HERO_ITEM_VARIANTS: Variants = {
   },
 };
 
-const SPOTLIGHT_OPACITY_SPRING = {
-  stiffness: 300,
+const LENS_OPACITY_SPRING = {
+  stiffness: 320,
   damping: 30,
 } as const;
 
@@ -86,21 +86,23 @@ export function Hero({ onOpenCommandPalette }: HeroProps) {
 
   const surfaceRef = useRef<HTMLDivElement | null>(null);
   const surfaceRectRef = useRef<DOMRect | null>(null);
+  const coordReadoutRef = useRef<HTMLSpanElement | null>(null);
 
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
-  const spotlightOpacity = useSpring(0, SPOTLIGHT_OPACITY_SPRING);
+  const lensOpacity = useSpring(0, LENS_OPACITY_SPRING);
 
-  const isSpotlightEnabled = !calmMode && hasFinePointer;
+  const isLensEnabled = !calmMode && hasFinePointer;
 
   useEffect(() => {
-    if (!isSpotlightEnabled) {
-      spotlightOpacity.set(0);
+    if (!isLensEnabled) {
+      lensOpacity.set(0);
       surfaceRectRef.current = null;
     }
-  }, [isSpotlightEnabled, spotlightOpacity]);
+  }, [isLensEnabled, lensOpacity]);
 
   useEffect(() => {
+    if (!isLensEnabled) return;
     const invalidateRect = () => {
       surfaceRectRef.current = null;
     };
@@ -111,71 +113,100 @@ export function Hero({ onOpenCommandPalette }: HeroProps) {
       window.removeEventListener('resize', invalidateRect);
       window.removeEventListener('scroll', invalidateRect);
     };
-  }, []);
+  }, [isLensEnabled]);
+
+  const updateLensCoordinates = useCallback(
+    (clientX: number, clientY: number, rect: DOMRect) => {
+      const relX = Math.max(0, Math.round(clientX - rect.left));
+      const relY = Math.max(0, Math.round(clientY - rect.top));
+      mouseX.set(relX);
+      mouseY.set(relY);
+
+      if (coordReadoutRef.current) {
+        coordReadoutRef.current.textContent = `X: ${String(relX).padStart(4, '0')} · Y: ${String(relY).padStart(4, '0')} // CAD-LENS`;
+      }
+    },
+    [mouseX, mouseY]
+  );
 
   const handleSurfacePointerEnter = useCallback(
     (event: PointerEvent<HTMLDivElement>) => {
-      if (!isSpotlightEnabled || event.pointerType !== 'mouse') return;
+      if (!isLensEnabled || event.pointerType !== 'mouse') return;
       const rect = event.currentTarget.getBoundingClientRect();
       surfaceRectRef.current = rect;
-      mouseX.set(event.clientX - rect.left);
-      mouseY.set(event.clientY - rect.top);
-      spotlightOpacity.set(1);
+      updateLensCoordinates(event.clientX, event.clientY, rect);
+      lensOpacity.set(1);
     },
-    [isSpotlightEnabled, mouseX, mouseY, spotlightOpacity]
+    [isLensEnabled, lensOpacity, updateLensCoordinates]
   );
 
   const handleSurfacePointerMove = useCallback(
     (event: PointerEvent<HTMLDivElement>) => {
-      if (!isSpotlightEnabled || event.pointerType !== 'mouse') return;
+      if (!isLensEnabled || event.pointerType !== 'mouse') return;
       let rect = surfaceRectRef.current;
       if (!rect) {
         rect = event.currentTarget.getBoundingClientRect();
         surfaceRectRef.current = rect;
       }
-      mouseX.set(event.clientX - rect.left);
-      mouseY.set(event.clientY - rect.top);
-      spotlightOpacity.set(1);
+      updateLensCoordinates(event.clientX, event.clientY, rect);
+      lensOpacity.set(1);
     },
-    [isSpotlightEnabled, mouseX, mouseY, spotlightOpacity]
+    [isLensEnabled, lensOpacity, updateLensCoordinates]
   );
 
   const handleSurfacePointerLeave = useCallback(() => {
-    spotlightOpacity.set(0);
-  }, [spotlightOpacity]);
+    if (!isLensEnabled) return;
+    lensOpacity.set(0);
+  }, [isLensEnabled, lensOpacity]);
 
-  const surfaceSpotlight = useMotionTemplate`radial-gradient(520px circle at ${mouseX}px ${mouseY}px, var(--accent-safety-soft), transparent 72%)`;
-  const borderSpotlight = useMotionTemplate`radial-gradient(280px circle at ${mouseX}px ${mouseY}px, var(--accent-glow), transparent 70%)`;
+  // Layer A: X-Ray CAD Blueprint reveal mask + whisper monochrome surface sheen
+  const blueprintMask = useMotionTemplate`radial-gradient(210px circle at ${mouseX}px ${mouseY}px, #000 0%, rgba(0, 0, 0, 0.45) 55%, transparent 100%)`;
+  const specularSheen = useMotionTemplate`radial-gradient(240px circle at ${mouseX}px ${mouseY}px, var(--specular-surface-sheen), transparent 72%)`;
+
+  // Layer B: Tight 170px monochrome titanium chamfer border highlight
+  const chamferBorder = useMotionTemplate`radial-gradient(170px circle at ${mouseX}px ${mouseY}px, var(--specular-edge), transparent 70%)`;
 
   return (
     <section
       id="hero"
       className="relative mx-auto w-full max-w-5xl px-6 pt-28 pb-20 sm:pt-36 sm:pb-28"
     >
-      {/* Interactive Cursor-Spotlight Hero Surface */}
+      {/* X-Ray CAD Blueprint Lens Hero Surface */}
       <div
         ref={surfaceRef}
-        onPointerEnter={handleSurfacePointerEnter}
-        onPointerMove={handleSurfacePointerMove}
-        onPointerLeave={handleSurfacePointerLeave}
+        onPointerEnter={isLensEnabled ? handleSurfacePointerEnter : undefined}
+        onPointerMove={isLensEnabled ? handleSurfacePointerMove : undefined}
+        onPointerLeave={isLensEnabled ? handleSurfacePointerLeave : undefined}
         className="relative overflow-hidden rounded-3xl border border-hairline bg-surface/65 p-6 sm:p-10 md:p-12"
       >
-        {/* Zero-re-render radial spotlight glow */}
-        {isSpotlightEnabled && (
+        {/* Zero-Re-Render Monochrome CAD Optical Layers */}
+        {isLensEnabled && (
           <>
+            {/* Layer A: X-Ray CAD Blueprint Reveal + Specular Sheen */}
             <motion.div
               aria-hidden="true"
               style={{
-                background: surfaceSpotlight,
-                opacity: spotlightOpacity,
+                maskImage: blueprintMask,
+                WebkitMaskImage: blueprintMask,
+                opacity: lensOpacity,
               }}
-              className="pointer-events-none absolute inset-0 z-0"
+              className="bg-cad-blueprint pointer-events-none absolute inset-0 z-0"
             />
             <motion.div
               aria-hidden="true"
               style={{
-                background: borderSpotlight,
-                opacity: spotlightOpacity,
+                background: specularSheen,
+                opacity: lensOpacity,
+              }}
+              className="pointer-events-none absolute inset-0 z-0"
+            />
+
+            {/* Layer B: Tight Monochrome Titanium Chamfer Border */}
+            <motion.div
+              aria-hidden="true"
+              style={{
+                background: chamferBorder,
+                opacity: lensOpacity,
                 maskImage:
                   'linear-gradient(#000, #000) content-box, linear-gradient(#000, #000)',
                 maskComposite: 'exclude',
@@ -183,6 +214,17 @@ export function Hero({ onOpenCommandPalette }: HeroProps) {
               }}
               className="pointer-events-none absolute inset-0 z-0 rounded-3xl p-px"
             />
+
+            {/* Layer C: Micro-Telemetry Coordinate Stamp */}
+            <motion.div
+              aria-hidden="true"
+              style={{ opacity: lensOpacity }}
+              className="pointer-events-none absolute right-6 bottom-5 z-10 hidden items-center gap-1.5 font-mono text-[10px] tabular-nums tracking-tight text-muted/70 sm:flex"
+            >
+              <span ref={coordReadoutRef}>
+                X: 0000 &middot; Y: 0000 // CAD-LENS
+              </span>
+            </motion.div>
           </>
         )}
 
