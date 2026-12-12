@@ -44,55 +44,62 @@ export function Navbar({ onOpenCommandPalette }: NavbarProps) {
   });
 
   useEffect(() => {
-    const sections = NAV_LINKS.map((link) =>
-      document.getElementById(link.id)
-    ).filter((el): el is HTMLElement => el !== null);
+    const sections = NAV_LINKS.map((link) => ({
+      href: link.href,
+      element: document.getElementById(link.id),
+    })).filter(
+      (item): item is { href: NavHref; element: HTMLElement } =>
+        item.element !== null
+    );
 
     if (sections.length === 0) return;
 
-    const isAtPageBottom = (): boolean =>
-      window.innerHeight + window.scrollY >=
-      document.documentElement.scrollHeight - 48;
+    let rafId = 0;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (isAtPageBottom()) {
-          setActiveHref('#telemetry');
-          return;
-        }
+    const updateActiveSection = () => {
+      rafId = 0;
 
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-
-        if (visible.length > 0) {
-          const id = visible[0].target.id;
-          const match = NAV_LINKS.find((link) => link.id === id);
-          if (match) {
-            setActiveHref(match.href);
-          }
-        }
-      },
-      {
-        rootMargin: '-25% 0px -55% 0px',
-        threshold: [0.1, 0.35, 0.6],
-      }
-    );
-
-    sections.forEach((section) => observer.observe(section));
-
-    const handleBottomScroll = () => {
-      if (isAtPageBottom()) {
-        setActiveHref('#telemetry');
-      } else if (window.scrollY < 48) {
+      if (window.scrollY < 48) {
         setActiveHref('#hero');
+        return;
       }
+
+      if (
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 48
+      ) {
+        setActiveHref('#telemetry');
+        return;
+      }
+
+      const activationY = Math.min(220, window.innerHeight * 0.3);
+      let current: NavHref = sections[0].href;
+
+      for (const section of sections) {
+        const rect = section.element.getBoundingClientRect();
+        if (rect.top <= activationY) {
+          current = section.href;
+        }
+      }
+
+      setActiveHref(current);
     };
 
-    window.addEventListener('scroll', handleBottomScroll, { passive: true });
+    const scheduleUpdate = () => {
+      if (rafId !== 0) return;
+      rafId = window.requestAnimationFrame(updateActiveSection);
+    };
+
+    updateActiveSection();
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleUpdate, { passive: true });
+
     return () => {
-      observer.disconnect();
-      window.removeEventListener('scroll', handleBottomScroll);
+      if (rafId !== 0) {
+        window.cancelAnimationFrame(rafId);
+      }
+      window.removeEventListener('scroll', scheduleUpdate);
+      window.removeEventListener('resize', scheduleUpdate);
     };
   }, []);
 

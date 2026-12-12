@@ -91,7 +91,12 @@
     min-height: 100svh;
     background-color: var(--bg-canvas);
     color: var(--text-primary);
-    overflow-x: hidden;
+    overflow-x: clip;
+  }
+
+  section[id],
+  footer[id] {
+    scroll-margin-top: 88px;
   }
 
   ::selection {

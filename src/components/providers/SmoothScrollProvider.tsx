@@ -54,20 +54,28 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
 
   const scrollTo = useCallback(
     (target: string | number) => {
-      if (!calmMode && lenisRef.current) {
-        lenisRef.current.scrollTo(target, { offset: -88 });
-        return;
-      }
-
       if (typeof target === 'number') {
+        if (!calmMode && lenisRef.current) {
+          lenisRef.current.scrollTo(target);
+          return;
+        }
         window.scrollTo({ top: target, behavior: 'auto' });
         return;
       }
 
-      const element = document.querySelector(target);
-      if (element) {
-        element.scrollIntoView({ behavior: 'auto', block: 'start' });
+      const element = document.querySelector<HTMLElement>(target);
+      if (!element) return;
+
+      if (!calmMode && lenisRef.current) {
+        lenisRef.current.scrollTo(element, { offset: -88 });
+        return;
       }
+
+      const top = Math.max(
+        0,
+        element.getBoundingClientRect().top + window.scrollY - 88
+      );
+      window.scrollTo({ top, behavior: 'auto' });
     },
     [calmMode]
   );
