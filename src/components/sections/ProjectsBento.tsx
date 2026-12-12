@@ -1,4 +1,5 @@
 import {
+  ArrowRight,
   CheckCircle2,
   HeartHandshake,
   Play,
@@ -14,10 +15,19 @@ import {
   useState,
   type MouseEvent,
 } from 'react';
-import { easeOutExpo, snappySpring, useMotionPreferences } from '../../config/motion';
+import {
+  easeOutExpo,
+  gentleSpring,
+  snappySpring,
+  useMotionPreferences,
+} from '../../config/motion';
 import { usePreferences } from '../../context/PreferencesContext';
 import { cn } from '../../lib/utils';
 import { SafetyShieldSandbox } from '../sandboxes/SafetyShieldSandbox';
+import {
+  ProjectCaseStudyModal,
+  type ProjectCaseStudy,
+} from '../ui/ProjectCaseStudyModal';
 
 interface AuditStep {
   id: string;
@@ -46,6 +56,251 @@ const AUDIT_STEPS: readonly AuditStep[] = [
     status: 'pass',
   },
 ] as const;
+
+const CASE_STUDIES: Record<
+  'safepulse' | 'privacy-auditor' | 'humane-friction',
+  ProjectCaseStudy
+> = {
+  safepulse: {
+    id: 'safepulse',
+    title: 'SafePulse — Client-Side Cyber Safety & Coercion Shield',
+    domain: 'Cyber Child Safety',
+    badge: 'Live Client-Side Engine',
+    summary:
+      'A deterministic, on-device heuristic layer that flags secrecy requests, platform-isolation tactics, urgency coercion, and doxxing pressure without sending messages to any server.',
+    tags: [
+      'TypeScript Heuristics',
+      'Zero-Backend Privacy',
+      'Humane Intervention UX',
+      'WCAG AA Dual-Theme',
+    ],
+    impact: {
+      problem:
+        'Young users rarely recognize early-stage grooming or social coercion cues—like secrecy demands or off-platform migration—while traditional cloud moderation introduces surveillance risks and alert fatigue.',
+      humanOutcome:
+        'Surfaces calm, plain-English agency prompts directly in the browser before harm escalates, preserving user dignity and avoiding panic-inducing red lockouts.',
+      principles: [
+        'Zero-shame copy that reinforces the young user is in control',
+        'Invisible during normal peer conversation to prevent false-positive fatigue',
+        'Compound risk scoring that weighs combinations (e.g. secrecy + urgency)',
+        'Local evidence preservation without silent parental surveillance',
+      ],
+    },
+    architecture: {
+      overview:
+        'SafePulse runs synchronously inside the client runtime using non-overlapping token spans and weighted category scoring, ensuring sub-millisecond evaluation with zero network hops.',
+      nodes: [
+        {
+          id: 'input',
+          stage: 'Input',
+          detail: 'Raw message text captured locally in the client composer or feed.',
+          runtime: 'DOM / State',
+        },
+        {
+          id: 'filter',
+          stage: 'Local Privacy Filter',
+          detail: 'Strips identifiers and evaluates deterministic regex & phrase boundaries on-device.',
+          runtime: '< 1ms Local',
+        },
+        {
+          id: 'reasoning',
+          stage: 'Agent Reasoning',
+          detail: 'Aggregates multi-signal weights (secrecy, urgency, isolation, PII leverage) into a risk tier.',
+          runtime: 'Deterministic',
+        },
+        {
+          id: 'intervention',
+          stage: 'Humane UI Intervention',
+          detail: 'Highlights inline risk tokens and presents a grounded, non-alarmist pause prompt.',
+          runtime: 'Calm UX',
+        },
+      ],
+      invariants: [
+        'No user text is ever serialized to localStorage, cookies, or outbound fetch calls.',
+        'All meter animations use GPU-composited scaleX transforms and degrade cleanly in Calm Mode.',
+        'Overlapping pattern matches are deduplicated deterministically by start index and risk weight.',
+      ],
+    },
+    security: {
+      overview:
+        'Privacy is the primary safety invariant: a child-protection tool must never become a secondary data-collection vector.',
+      tradeoffs: [
+        {
+          title: 'Local Heuristics vs. Cloud LLM Classification',
+          decision:
+            'Chose deterministic client-side pattern analysis over remote LLM inference. While cloud models handle nuanced slang better, transmitting minors’ private messages introduces unacceptable breach and profiling liability.',
+          guarantee: 'Zero Data Exfiltration',
+        },
+        {
+          title: 'Advisory Friction vs. Hard Message Blocking',
+          decision:
+            'Uses gentle pauses and clear next actions instead of silent deletion, preventing adversarial workarounds while building digital literacy.',
+          guarantee: 'Autonomy-First UX',
+        },
+        {
+          title: 'Zero-Telemetry Diagnostics',
+          decision:
+            'No analytics pings, crash-report payloads, or behavioral fingerprints leave the browser session.',
+          guarantee: '0 Third-Party Requests',
+        },
+      ],
+    },
+  },
+  'privacy-auditor': {
+    id: 'privacy-auditor',
+    title: 'Agentic Repo & Privacy Auditor',
+    domain: 'Agentic AI & Security',
+    badge: 'Interactive Trace',
+    summary:
+      'Deterministic tool-use workflow that inspects security headers, third-party tracker scripts, and child-privacy compliance defaults.',
+    tags: ['Agentic Pipelines', 'CSP / Headers', 'AADC Compliance'],
+    impact: {
+      problem:
+        'Teams frequently ship accidental third-party trackers, permissive CSP headers, or manipulative defaults because privacy checks happen manually long after code review.',
+      humanOutcome:
+        'Turns Age-Appropriate Design Code (AADC) and zero-tracker checks into fast, repeatable engineering gates that developers can verify in seconds.',
+      principles: [
+        'Deterministic pass/fail checks before any generative reasoning runs',
+        'Human-readable remediation traces instead of opaque compliance scores',
+        'Audits both network surface (headers/scripts) and UX defaults (motion/consent)',
+        'Designed for CI/CD pull-request annotations with minimal noise',
+      ],
+    },
+    architecture: {
+      overview:
+        'A staged agent workflow pairs strict static/header parsers with a bounded reasoning layer so every compliance claim maps directly to verifiable artifacts.',
+      nodes: [
+        {
+          id: 'input',
+          stage: 'Input',
+          detail: 'Target deployment URL, response headers, and repository manifest.',
+          runtime: 'CLI / PR Hook',
+        },
+        {
+          id: 'filter',
+          stage: 'Local Privacy Filter',
+          detail: 'Redacts secrets, auth tokens, and private env vars before inspection.',
+          runtime: 'Zero-Leak Redactor',
+        },
+        {
+          id: 'reasoning',
+          stage: 'Agent Reasoning',
+          detail: 'Cross-checks CSP directives, script origins, and AADC/COPPA policy rules.',
+          runtime: 'Tool-Use Graph',
+        },
+        {
+          id: 'intervention',
+          stage: 'Humane UI Intervention',
+          detail: 'Emits a concise, actionable audit trace with exact header and default fixes.',
+          runtime: 'PR / Terminal UI',
+        },
+      ],
+      invariants: [
+        'Every reported violation links to an exact header, script origin, or config line.',
+        'Read-only inspection permissions by default; no autonomous code mutation without approval.',
+        'Reproducible JSON + terminal trace output for deterministic CI gating.',
+      ],
+    },
+    security: {
+      overview:
+        'Built under least-privilege execution: the auditor inspects public headers and sanitized config files without requesting write tokens or storing repository contents.',
+      tradeoffs: [
+        {
+          title: 'Static Policy Checks vs. Dynamic Headless Crawling',
+          decision:
+            'Prioritizes lightweight header and manifest inspection first to keep audit latency low, reserving headless browser verification for optional deep runs.',
+          guarantee: 'Fast CI Feedback',
+        },
+        {
+          title: 'Strict Secret Redaction Boundary',
+          decision:
+            'Filters `.env` patterns and authorization headers locally before any agent reasoning step executes.',
+          guarantee: 'Credential Isolation',
+        },
+        {
+          title: 'Zero Retention of Scanned Artifacts',
+          decision:
+            'Audit traces live strictly in ephemeral run memory and stdout with no external telemetry sink.',
+          guarantee: 'Ephemeral Execution',
+        },
+      ],
+    },
+  },
+  'humane-friction': {
+    id: 'humane-friction',
+    title: 'Humane Feed Friction Layer',
+    domain: 'Cyber Mental Health',
+    badge: 'Live Controls',
+    summary:
+      'Consent-first scroll speed-bumps that introduce calm stopping cues before doomscrolling sets in—without punitive lockouts.',
+    tags: ['Attention Architecture', 'Calm UX', 'Zero Dark Patterns'],
+    impact: {
+      problem:
+        'Infinite scroll removes natural stopping cues, driving compulsive late-night usage and attention fatigue—especially for younger users.',
+      humanOutcome:
+        'Restores natural chapter breaks and gentle time check-ins so users can step away intentionally without feeling shamed or locked out of their own tools.',
+      principles: [
+        'Graduated cues: invisible early, gentle chapter break at 20m, mindful pause at 30m+',
+        'Zero guilt-tripping copy or punitive countdown walls',
+        'Respects reduced-motion and Calm Mode preferences automatically',
+        'User-controlled thresholds stored strictly on-device',
+      ],
+    },
+    architecture: {
+      overview:
+        'A lightweight state machine tracks active session cadence in memory and injects non-intrusive visual dividers at natural content boundaries rather than mid-sentence.',
+      nodes: [
+        {
+          id: 'input',
+          stage: 'Input',
+          detail: 'Active session duration and user-configured friction preference.',
+          runtime: 'Client State',
+        },
+        {
+          id: 'filter',
+          stage: 'Local Privacy Filter',
+          detail: 'Keeps session cadence strictly in ephemeral memory—never synced to user profiles.',
+          runtime: 'On-Device Only',
+        },
+        {
+          id: 'reasoning',
+          stage: 'Agent Reasoning',
+          detail: 'Maps session depth against calm thresholds (Flow → Nudge → Mindful Pause).',
+          runtime: 'State Machine',
+        },
+        {
+          id: 'intervention',
+          stage: 'Humane UI Intervention',
+          detail: 'Renders a calm stopping cue between cards with one-tap save & exit options.',
+          runtime: '60fps / Calm UI',
+        },
+      ],
+      invariants: [
+        'Friction thresholds are always inspectable and reversible by the user.',
+        'Never triggers abrupt modal jumps during active reading or form input.',
+        'All transitions restrict animation strictly to opacity and transform.',
+      ],
+    },
+    security: {
+      overview:
+        'Attention telemetry is sensitive behavioral data; Humane Feed Friction computes everything locally without ever logging screen-time histories to a backend.',
+      tradeoffs: [
+        {
+          title: 'Local Session Timer vs. Cross-Device Screen-Time Sync',
+          decision:
+            'Keeps session counters ephemeral in the current browser tab rather than building a centralized behavioral profile across devices.',
+          guarantee: 'Zero Behavioral Profiling',
+        },
+        {
+          title: 'Soft Stopping Cues vs. Hard App Lockouts',
+          decision:
+            'Hard lockouts often cause frustration and immediate opt-out; calm chapter breaks sustain long-term healthy habits.',
+          guarantee: 'Consent-First Friction',
+        },
+      ],
+    },
+  },
+};
 
 function AgenticAuditorPreview() {
   const { calmMode } = usePreferences();
@@ -272,10 +527,45 @@ function HumaneFrictionPreview() {
   );
 }
 
+interface SpecTriggerButtonProps {
+  projectTitle: string;
+  calmMode: boolean;
+  onClick: () => void;
+}
+
+function SpecTriggerButton({
+  projectTitle,
+  calmMode,
+  onClick,
+}: SpecTriggerButtonProps) {
+  return (
+    <motion.button
+      type="button"
+      onClick={onClick}
+      aria-label={`Read architecture spec for ${projectTitle}`}
+      whileTap={calmMode ? undefined : { scale: 0.97 }}
+      transition={snappySpring}
+      className="group/spec inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-hairline-strong bg-canvas px-3 py-1 font-mono text-[11px] text-ink hover:border-accent/60 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+    >
+      <span>Read Architecture Spec</span>
+      <ArrowRight
+        className={cn(
+          'h-3 w-3',
+          !calmMode &&
+            'transition-transform duration-150 ease-out group-hover/spec:translate-x-0.5'
+        )}
+        aria-hidden="true"
+      />
+    </motion.button>
+  );
+}
+
 export function ProjectsBento() {
   const { fadeInUp, calmMode } = useMotionPreferences();
   const gridRef = useRef<HTMLDivElement | null>(null);
   const [hasFinePointer, setHasFinePointer] = useState<boolean>(false);
+  const [selectedProject, setSelectedProject] =
+    useState<ProjectCaseStudy | null>(null);
 
   useEffect(() => {
     const mediaQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
@@ -324,6 +614,10 @@ export function ProjectsBento() {
     WebkitMaskComposite: 'xor',
   } as const;
 
+  const safePulse = CASE_STUDIES.safepulse;
+  const privacyAuditor = CASE_STUDIES['privacy-auditor'];
+  const humaneFriction = CASE_STUDIES['humane-friction'];
+
   return (
     <section
       id="work"
@@ -340,7 +634,7 @@ export function ProjectsBento() {
         </div>
         <p className="max-w-sm text-xs leading-relaxed text-muted">
           Zero-backend, interactive prototypes you can test directly in the
-          browser—built for safety, autonomy, and verifiable craft.
+          browser—open any architecture spec to inspect the system design.
         </p>
       </div>
 
@@ -353,10 +647,11 @@ export function ProjectsBento() {
         {/* Flagship Card 1 (2-column span): SafePulse Live Mini-Sandbox */}
         <motion.article
           data-bento-card="true"
+          layoutId={calmMode ? undefined : `card-container-${safePulse.id}`}
           initial={calmMode ? false : fadeInUp.initial}
           whileInView={fadeInUp.animate}
           viewport={{ once: true, amount: 0.15 }}
-          transition={fadeInUp.transition}
+          transition={calmMode ? fadeInUp.transition : gentleSpring}
           className="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-hairline bg-surface p-6 md:col-span-2"
         >
           {isBorderGlowActive && (
@@ -371,56 +666,58 @@ export function ProjectsBento() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-accent">
                 <Shield className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Flagship Interactive Sandbox • Cyber Child Safety</span>
+                <span>Flagship Interactive Sandbox • {safePulse.domain}</span>
               </span>
               <span className="rounded-full border border-hairline bg-canvas px-2.5 py-0.5 font-mono text-[10px] text-muted">
-                Live Client-Side Engine
+                {safePulse.badge}
               </span>
             </div>
 
-            <h3 className="mt-3 text-xl font-semibold tracking-tight text-ink">
-              SafePulse — Client-Side Cyber Safety &amp; Coercion Shield
-            </h3>
+            <motion.h3
+              layoutId={calmMode ? undefined : `card-title-${safePulse.id}`}
+              className="mt-3 text-xl font-semibold tracking-tight text-ink"
+            >
+              {safePulse.title}
+            </motion.h3>
             <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-muted">
-              A deterministic, on-device heuristic layer that flags secrecy
-              requests, platform-isolation tactics, urgency coercion, and
-              doxxing pressure—surfacing calm, age-appropriate interventions
-              without sending messages to any server.
+              {safePulse.summary}
             </p>
 
             <SafetyShieldSandbox />
           </div>
 
-          <ul
-            className="relative z-0 mt-5 flex flex-wrap gap-1.5"
-            aria-label="Technologies"
-          >
-            {[
-              'TypeScript Heuristics',
-              'Zero-Backend Privacy',
-              'Humane Intervention UX',
-              'WCAG AA Dual-Theme',
-            ].map((tag) => (
-              <li
-                key={tag}
-                className="rounded-md border border-hairline bg-canvas px-2 py-0.5 font-mono text-[11px] text-muted"
-              >
-                {tag}
-              </li>
-            ))}
-          </ul>
+          <div className="relative z-0 mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-hairline pt-4">
+            <ul className="flex flex-wrap gap-1.5" aria-label="Technologies">
+              {safePulse.tags.map((tag) => (
+                <li
+                  key={tag}
+                  className="rounded-md border border-hairline bg-canvas px-2 py-0.5 font-mono text-[11px] text-muted"
+                >
+                  {tag}
+                </li>
+              ))}
+            </ul>
+
+            <SpecTriggerButton
+              projectTitle={safePulse.title}
+              calmMode={calmMode}
+              onClick={() => setSelectedProject(safePulse)}
+            />
+          </div>
         </motion.article>
 
         {/* Card 2: Agentic Repo & Privacy Auditor */}
         <motion.article
           data-bento-card="true"
+          layoutId={calmMode ? undefined : `card-container-${privacyAuditor.id}`}
           initial={calmMode ? false : fadeInUp.initial}
           whileInView={fadeInUp.animate}
           viewport={{ once: true, amount: 0.2 }}
-          transition={{
-            ...fadeInUp.transition,
-            delay: calmMode ? 0 : 0.05,
-          }}
+          transition={
+            calmMode
+              ? fadeInUp.transition
+              : { ...gentleSpring, delay: 0.04 }
+          }
           className="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-hairline bg-surface p-6"
         >
           {isBorderGlowActive && (
@@ -434,51 +731,58 @@ export function ProjectsBento() {
           <div className="relative z-0 flex flex-1 flex-col">
             <div className="flex items-center justify-between gap-2">
               <span className="font-mono text-[11px] uppercase tracking-wider text-muted">
-                Agentic AI &amp; Security
+                {privacyAuditor.domain}
               </span>
               <span className="rounded-full border border-hairline bg-canvas px-2.5 py-0.5 font-mono text-[10px] text-muted">
-                Interactive Trace
+                {privacyAuditor.badge}
               </span>
             </div>
 
-            <h3 className="mt-3 text-lg font-medium tracking-tight text-ink">
-              Agentic Repo &amp; Privacy Auditor
-            </h3>
+            <motion.h3
+              layoutId={calmMode ? undefined : `card-title-${privacyAuditor.id}`}
+              className="mt-3 text-lg font-medium tracking-tight text-ink"
+            >
+              {privacyAuditor.title}
+            </motion.h3>
             <p className="mt-1.5 text-sm leading-relaxed text-muted">
-              Deterministic tool-use workflow that inspects security headers,
-              third-party tracker scripts, and child-privacy compliance defaults.
+              {privacyAuditor.summary}
             </p>
 
             <AgenticAuditorPreview />
           </div>
 
-          <ul
-            className="relative z-0 mt-5 flex flex-wrap gap-1.5"
-            aria-label="Technologies"
-          >
-            {['Agentic Pipelines', 'CSP / Headers', 'AADC Compliance'].map(
-              (tag) => (
+          <div className="relative z-0 mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-hairline pt-4">
+            <ul className="flex flex-wrap gap-1.5" aria-label="Technologies">
+              {privacyAuditor.tags.map((tag) => (
                 <li
                   key={tag}
                   className="rounded-md border border-hairline bg-canvas px-2 py-0.5 font-mono text-[11px] text-muted"
                 >
                   {tag}
                 </li>
-              )
-            )}
-          </ul>
+              ))}
+            </ul>
+
+            <SpecTriggerButton
+              projectTitle={privacyAuditor.title}
+              calmMode={calmMode}
+              onClick={() => setSelectedProject(privacyAuditor)}
+            />
+          </div>
         </motion.article>
 
         {/* Card 3: Humane Feed Friction Layer */}
         <motion.article
           data-bento-card="true"
+          layoutId={calmMode ? undefined : `card-container-${humaneFriction.id}`}
           initial={calmMode ? false : fadeInUp.initial}
           whileInView={fadeInUp.animate}
           viewport={{ once: true, amount: 0.2 }}
-          transition={{
-            ...fadeInUp.transition,
-            delay: calmMode ? 0 : 0.1,
-          }}
+          transition={
+            calmMode
+              ? fadeInUp.transition
+              : { ...gentleSpring, delay: 0.08 }
+          }
           className="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-hairline bg-surface p-6"
         >
           {isBorderGlowActive && (
@@ -492,41 +796,51 @@ export function ProjectsBento() {
           <div className="relative z-0 flex flex-1 flex-col">
             <div className="flex items-center justify-between gap-2">
               <span className="font-mono text-[11px] uppercase tracking-wider text-muted">
-                Cyber Mental Health
+                {humaneFriction.domain}
               </span>
               <span className="rounded-full border border-hairline bg-canvas px-2.5 py-0.5 font-mono text-[10px] text-muted">
-                Live Controls
+                {humaneFriction.badge}
               </span>
             </div>
 
-            <h3 className="mt-3 text-lg font-medium tracking-tight text-ink">
-              Humane Feed Friction Layer
-            </h3>
+            <motion.h3
+              layoutId={calmMode ? undefined : `card-title-${humaneFriction.id}`}
+              className="mt-3 text-lg font-medium tracking-tight text-ink"
+            >
+              {humaneFriction.title}
+            </motion.h3>
             <p className="mt-1.5 text-sm leading-relaxed text-muted">
-              Consent-first scroll speed-bumps that introduce calm stopping cues
-              before doomscrolling sets in—without punitive lockouts.
+              {humaneFriction.summary}
             </p>
 
             <HumaneFrictionPreview />
           </div>
 
-          <ul
-            className="relative z-0 mt-5 flex flex-wrap gap-1.5"
-            aria-label="Technologies"
-          >
-            {['Attention Architecture', 'Calm UX', 'Zero Dark Patterns'].map(
-              (tag) => (
+          <div className="relative z-0 mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-hairline pt-4">
+            <ul className="flex flex-wrap gap-1.5" aria-label="Technologies">
+              {humaneFriction.tags.map((tag) => (
                 <li
                   key={tag}
                   className="rounded-md border border-hairline bg-canvas px-2 py-0.5 font-mono text-[11px] text-muted"
                 >
                   {tag}
                 </li>
-              )
-            )}
-          </ul>
+              ))}
+            </ul>
+
+            <SpecTriggerButton
+              projectTitle={humaneFriction.title}
+              calmMode={calmMode}
+              onClick={() => setSelectedProject(humaneFriction)}
+            />
+          </div>
         </motion.article>
       </div>
+
+      <ProjectCaseStudyModal
+        project={selectedProject}
+        onClose={() => setSelectedProject(null)}
+      />
     </section>
   );
 }
