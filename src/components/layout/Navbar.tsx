@@ -8,6 +8,7 @@ import {
 import { useEffect, useState } from 'react';
 import { snappySpring } from '../../config/motion';
 import { usePreferences } from '../../context/PreferencesContext';
+import { useIsMacPlatform } from '../../hooks/useDeviceCapabilities';
 import { cn } from '../../lib/utils';
 import { useSmoothScroll } from '../providers/SmoothScrollProvider';
 
@@ -24,17 +25,6 @@ const NAV_LINKS = [
 type NavHref = (typeof NAV_LINKS)[number]['href'];
 
 const CALM_FADE = { duration: 0.08, ease: 'easeOut' } as const;
-
-function useIsMacPlatform(): boolean {
-  const [isMac, setIsMac] = useState<boolean>(true);
-
-  useEffect(() => {
-    const source = navigator.platform || navigator.userAgent;
-    setIsMac(/Mac|iPhone|iPad|iPod/i.test(source));
-  }, []);
-
-  return isMac;
-}
 
 export function Navbar({ onOpenCommandPalette }: NavbarProps) {
   const { theme, toggleTheme, calmMode, toggleCalmMode } = usePreferences();
@@ -58,8 +48,17 @@ export function Navbar({ onOpenCommandPalette }: NavbarProps) {
 
     if (sections.length === 0) return;
 
+    const isAtPageBottom = (): boolean =>
+      window.innerHeight + window.scrollY >=
+      document.documentElement.scrollHeight - 48;
+
     const observer = new IntersectionObserver(
       (entries) => {
+        if (isAtPageBottom()) {
+          setActiveHref('#telemetry');
+          return;
+        }
+
         const visible = entries
           .filter((entry) => entry.isIntersecting)
           .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
@@ -79,7 +78,20 @@ export function Navbar({ onOpenCommandPalette }: NavbarProps) {
     );
 
     sections.forEach((section) => observer.observe(section));
-    return () => observer.disconnect();
+
+    const handleBottomScroll = () => {
+      if (isAtPageBottom()) {
+        setActiveHref('#telemetry');
+      } else if (window.scrollY < 48) {
+        setActiveHref('#hero');
+      }
+    };
+
+    window.addEventListener('scroll', handleBottomScroll, { passive: true });
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('scroll', handleBottomScroll);
+    };
   }, []);
 
   const pillTarget: NavHref = hoveredHref ?? activeHref;
@@ -91,13 +103,13 @@ export function Navbar({ onOpenCommandPalette }: NavbarProps) {
       <nav
         aria-label="Primary"
         className={cn(
-          'pointer-events-auto relative flex items-center gap-1.5 sm:gap-2 rounded-full border bg-[var(--glass-bg)]',
+          'pointer-events-auto relative flex items-center gap-1.5 sm:gap-2 rounded-full border bg-[var(--glass-bg)] px-2.5 py-1.5 backdrop-blur-md',
           isScrolled
-            ? 'px-2 py-1.5 backdrop-blur-md border-hairline-strong shadow-[0_12px_36px_rgba(0,0,0,0.22)]'
-            : 'px-3 py-1.5 backdrop-blur-sm border-hairline shadow-[0_6px_24px_rgba(0,0,0,0.1)]'
+            ? 'border-hairline-strong shadow-[0_12px_36px_rgba(0,0,0,0.22)]'
+            : 'border-hairline shadow-[0_6px_24px_rgba(0,0,0,0.1)]'
         )}
       >
-        {/* Crisp 1px specular top-edge highlight on scroll compression */}
+        {/* Crisp 1px specular top-edge highlight on scroll */}
         <span
           aria-hidden="true"
           className={cn(
@@ -114,7 +126,7 @@ export function Navbar({ onOpenCommandPalette }: NavbarProps) {
           }}
           whileTap={tapMotion}
           transition={pillTransition}
-          className="flex cursor-pointer items-center gap-2 rounded-full px-2.5 py-1 font-mono text-xs tracking-tight text-ink hover:bg-surface-hover"
+          className="flex cursor-pointer items-center gap-2 rounded-full px-2.5 py-1 font-mono text-xs tracking-tight text-ink hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
           <span
             aria-hidden="true"
@@ -144,13 +156,13 @@ export function Navbar({ onOpenCommandPalette }: NavbarProps) {
                 onBlur={() => setHoveredHref(null)}
                 aria-current={isActive ? 'page' : undefined}
                 className={cn(
-                  'relative cursor-pointer rounded-full px-3 py-1 text-xs font-medium outline-none focus-visible:ring-1 focus-visible:ring-accent',
+                  'relative cursor-pointer rounded-full px-3 py-1 text-xs font-medium outline-none focus-visible:ring-2 focus-visible:ring-accent',
                   isHighlighted ? 'text-ink' : 'text-muted hover:text-ink'
                 )}
               >
                 {isHighlighted && (
                   <motion.span
-                    layoutId="nav-pill"
+                    layoutId={calmMode ? undefined : 'nav-pill'}
                     aria-hidden="true"
                     transition={pillTransition}
                     className="absolute inset-0 z-0 rounded-full border border-hairline bg-surface-hover"
@@ -172,9 +184,9 @@ export function Navbar({ onOpenCommandPalette }: NavbarProps) {
             whileTap={tapMotion}
             transition={pillTransition}
             className={cn(
-              'flex cursor-pointer items-center gap-2 rounded-full border px-2.5 py-1 font-mono text-[11px] tracking-tight',
+              'flex cursor-pointer items-center gap-2 rounded-full border px-2.5 py-1 font-mono text-[11px] tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent',
               calmMode
-                ? 'border-[#10B981]/35 bg-accent-soft text-accent'
+                ? 'border-[var(--accent-border)] bg-accent-soft text-accent'
                 : 'border-hairline bg-surface/60 text-muted hover:border-hairline-strong hover:text-ink'
             )}
           >
@@ -184,19 +196,19 @@ export function Navbar({ onOpenCommandPalette }: NavbarProps) {
             >
               {/* Static halo when Calm Mode is active so Calm Mode never animates ambient motion */}
               {calmMode && (
-                <span className="absolute inset-0 scale-150 rounded-full bg-[#10B981]/25" />
+                <span className="absolute inset-0 scale-150 rounded-full bg-accent/25" />
               )}
               <span
                 className={cn(
                   'relative h-1.5 w-1.5 rounded-full',
-                  calmMode ? 'bg-[#10B981]' : 'bg-muted/50'
+                  calmMode ? 'bg-accent' : 'bg-muted/50'
                 )}
               />
             </span>
             <span>Calm</span>
           </motion.button>
 
-          {/* Theme Toggle with spring icon morph */}
+          {/* Theme Toggle with instantaneous popLayout cross-rotation */}
           <motion.button
             type="button"
             onClick={toggleTheme}
@@ -207,9 +219,9 @@ export function Navbar({ onOpenCommandPalette }: NavbarProps) {
             }
             whileTap={calmMode ? undefined : { scale: 0.92 }}
             transition={pillTransition}
-            className="relative flex h-7 w-7 cursor-pointer items-center justify-center overflow-hidden rounded-full text-muted hover:bg-surface-hover hover:text-ink"
+            className="relative flex h-7 w-7 cursor-pointer items-center justify-center overflow-hidden rounded-full text-muted hover:bg-surface-hover hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
-            <AnimatePresence mode="wait" initial={false}>
+            <AnimatePresence mode="popLayout" initial={false}>
               <motion.span
                 key={theme}
                 initial={
@@ -254,7 +266,7 @@ export function Navbar({ onOpenCommandPalette }: NavbarProps) {
             aria-label="Open command palette"
             whileTap={tapMotion}
             transition={pillTransition}
-            className="flex cursor-pointer items-center gap-1.5 rounded-full border border-hairline bg-surface pl-2 pr-1.5 py-1 text-[11px] font-mono text-muted hover:border-hairline-strong hover:text-ink"
+            className="flex cursor-pointer items-center gap-1.5 rounded-full border border-hairline bg-surface pl-2 pr-1.5 py-1 text-[11px] font-mono text-muted hover:border-hairline-strong hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             <Command className="h-3 w-3 shrink-0" aria-hidden="true" />
             <kbd className="inline-flex items-center rounded border border-hairline bg-canvas/90 px-1.5 py-0.5 font-mono text-[10px] leading-none text-ink/80 shadow-[0_1px_0_var(--border-subtle)]">

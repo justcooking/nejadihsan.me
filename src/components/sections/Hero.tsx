@@ -11,11 +11,16 @@ import {
   motion,
   useMotionTemplate,
   useMotionValue,
+  useSpring,
   type Variants,
 } from 'motion/react';
-import { useCallback, useEffect, useState, type PointerEvent } from 'react';
+import { useCallback, useEffect, useRef, type PointerEvent } from 'react';
 import { easeOutExpo, snappySpring } from '../../config/motion';
 import { usePreferences } from '../../context/PreferencesContext';
+import {
+  useHasFinePointer,
+  useIsMacPlatform,
+} from '../../hooks/useDeviceCapabilities';
 import { cn } from '../../lib/utils';
 import { useSmoothScroll } from '../providers/SmoothScrollProvider';
 import { MagneticButton } from '../ui/MagneticButton';
@@ -68,30 +73,10 @@ const HERO_ITEM_VARIANTS: Variants = {
   },
 };
 
-function useIsMacPlatform(): boolean {
-  const [isMac, setIsMac] = useState<boolean>(true);
-
-  useEffect(() => {
-    const source = navigator.platform || navigator.userAgent;
-    setIsMac(/Mac|iPhone|iPad|iPod/i.test(source));
-  }, []);
-
-  return isMac;
-}
-
-function useHasFinePointer(): boolean {
-  const [hasFinePointer, setHasFinePointer] = useState<boolean>(false);
-
-  useEffect(() => {
-    const mediaQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
-    const update = () => setHasFinePointer(mediaQuery.matches);
-    update();
-    mediaQuery.addEventListener('change', update);
-    return () => mediaQuery.removeEventListener('change', update);
-  }, []);
-
-  return hasFinePointer;
-}
+const SPOTLIGHT_OPACITY_SPRING = {
+  stiffness: 300,
+  damping: 30,
+} as const;
 
 export function Hero({ onOpenCommandPalette }: HeroProps) {
   const { calmMode, toggleCalmMode } = usePreferences();
@@ -99,22 +84,55 @@ export function Hero({ onOpenCommandPalette }: HeroProps) {
   const isMac = useIsMacPlatform();
   const hasFinePointer = useHasFinePointer();
 
+  const surfaceRef = useRef<HTMLDivElement | null>(null);
+  const surfaceRectRef = useRef<DOMRect | null>(null);
+
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
-  const spotlightOpacity = useMotionValue(0);
+  const spotlightOpacity = useSpring(0, SPOTLIGHT_OPACITY_SPRING);
 
   const isSpotlightEnabled = !calmMode && hasFinePointer;
 
   useEffect(() => {
     if (!isSpotlightEnabled) {
       spotlightOpacity.set(0);
+      surfaceRectRef.current = null;
     }
   }, [isSpotlightEnabled, spotlightOpacity]);
+
+  useEffect(() => {
+    const invalidateRect = () => {
+      surfaceRectRef.current = null;
+    };
+
+    window.addEventListener('resize', invalidateRect, { passive: true });
+    window.addEventListener('scroll', invalidateRect, { passive: true });
+    return () => {
+      window.removeEventListener('resize', invalidateRect);
+      window.removeEventListener('scroll', invalidateRect);
+    };
+  }, []);
+
+  const handleSurfacePointerEnter = useCallback(
+    (event: PointerEvent<HTMLDivElement>) => {
+      if (!isSpotlightEnabled || event.pointerType !== 'mouse') return;
+      const rect = event.currentTarget.getBoundingClientRect();
+      surfaceRectRef.current = rect;
+      mouseX.set(event.clientX - rect.left);
+      mouseY.set(event.clientY - rect.top);
+      spotlightOpacity.set(1);
+    },
+    [isSpotlightEnabled, mouseX, mouseY, spotlightOpacity]
+  );
 
   const handleSurfacePointerMove = useCallback(
     (event: PointerEvent<HTMLDivElement>) => {
       if (!isSpotlightEnabled || event.pointerType !== 'mouse') return;
-      const rect = event.currentTarget.getBoundingClientRect();
+      let rect = surfaceRectRef.current;
+      if (!rect) {
+        rect = event.currentTarget.getBoundingClientRect();
+        surfaceRectRef.current = rect;
+      }
       mouseX.set(event.clientX - rect.left);
       mouseY.set(event.clientY - rect.top);
       spotlightOpacity.set(1);
@@ -127,7 +145,7 @@ export function Hero({ onOpenCommandPalette }: HeroProps) {
   }, [spotlightOpacity]);
 
   const surfaceSpotlight = useMotionTemplate`radial-gradient(520px circle at ${mouseX}px ${mouseY}px, var(--accent-safety-soft), transparent 72%)`;
-  const borderSpotlight = useMotionTemplate`radial-gradient(280px circle at ${mouseX}px ${mouseY}px, rgba(16, 185, 129, 0.32), transparent 70%)`;
+  const borderSpotlight = useMotionTemplate`radial-gradient(280px circle at ${mouseX}px ${mouseY}px, var(--accent-glow), transparent 70%)`;
 
   return (
     <section
@@ -136,6 +154,8 @@ export function Hero({ onOpenCommandPalette }: HeroProps) {
     >
       {/* Interactive Cursor-Spotlight Hero Surface */}
       <div
+        ref={surfaceRef}
+        onPointerEnter={handleSurfacePointerEnter}
         onPointerMove={handleSurfacePointerMove}
         onPointerLeave={handleSurfacePointerLeave}
         className="relative overflow-hidden rounded-3xl border border-hairline bg-surface/65 p-6 sm:p-10 md:p-12"
@@ -149,7 +169,7 @@ export function Hero({ onOpenCommandPalette }: HeroProps) {
                 background: surfaceSpotlight,
                 opacity: spotlightOpacity,
               }}
-              className="pointer-events-none absolute inset-0 z-0 transition-opacity duration-200 ease-out"
+              className="pointer-events-none absolute inset-0 z-0"
             />
             <motion.div
               aria-hidden="true"
@@ -161,7 +181,7 @@ export function Hero({ onOpenCommandPalette }: HeroProps) {
                 maskComposite: 'exclude',
                 WebkitMaskComposite: 'xor',
               }}
-              className="pointer-events-none absolute inset-0 z-0 rounded-3xl p-px transition-opacity duration-200 ease-out"
+              className="pointer-events-none absolute inset-0 z-0 rounded-3xl p-px"
             />
           </>
         )}
@@ -183,7 +203,7 @@ export function Hero({ onOpenCommandPalette }: HeroProps) {
                 className="h-1.5 w-1.5 rounded-full bg-accent"
               />
               <span>
-                HUMANE SYSTEMS • LOCAL-FIRST WEB &amp; MOBILE • AGENT
+                HUMANE SYSTEMS &bull; LOCAL-FIRST WEB &amp; MOBILE &bull; AGENT
                 ARCHITECTURE
               </span>
             </div>
@@ -200,9 +220,9 @@ export function Hero({ onOpenCommandPalette }: HeroProps) {
               whileTap={calmMode ? undefined : { scale: 0.97 }}
               transition={snappySpring}
               className={cn(
-                'inline-flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1 font-mono text-[11px] tracking-tight',
+                'inline-flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1 font-mono text-[11px] tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent',
                 calmMode
-                  ? 'border-[#10B981]/40 bg-accent-soft text-accent'
+                  ? 'border-[var(--accent-border)] bg-accent-soft text-accent'
                   : 'border-hairline bg-canvas/85 text-muted hover:border-hairline-strong hover:text-ink'
               )}
             >
@@ -234,13 +254,16 @@ export function Hero({ onOpenCommandPalette }: HeroProps) {
             </motion.button>
           </motion.div>
 
-          {/* Editorial Headline */}
+          {/* Editorial Headline with Two-Tone Contrast */}
           <motion.h1
             variants={HERO_ITEM_VARIANTS}
-            className="max-w-3xl text-balance text-4xl font-semibold tracking-tight text-ink sm:text-5xl md:text-6xl md:leading-[1.05]"
+            className="max-w-3xl text-balance text-3xl tracking-tight sm:text-5xl lg:text-[52px] lg:leading-[1.08]"
           >
-            Nejad Ihsan — building intention-driven, privacy-first software from
-            child-safe media engines to local-first AI vaults.
+            <span className="font-semibold text-ink">Nejad Ihsan.</span>{' '}
+            <span className="font-normal text-muted">
+              Engineering intention-driven, privacy-first software—from
+              child-safe media engines to local-first AI vaults.
+            </span>
           </motion.h1>
 
           {/* Concise Subheadline */}
@@ -263,7 +286,7 @@ export function Hero({ onOpenCommandPalette }: HeroProps) {
               type="button"
               maxDisplacement={7}
               onClick={() => scrollTo('#work')}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-canvas hover:opacity-92 transition-opacity"
+              className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-canvas hover:opacity-92 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
               <span>Explore Work</span>
               <ArrowDownRight className="h-4 w-4" aria-hidden="true" />
@@ -274,7 +297,7 @@ export function Hero({ onOpenCommandPalette }: HeroProps) {
               onClick={onOpenCommandPalette}
               whileTap={calmMode ? undefined : { scale: 0.97 }}
               transition={snappySpring}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-hairline bg-canvas/85 px-4 py-2.5 font-mono text-xs text-muted hover:border-hairline-strong hover:text-ink"
+              className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-hairline bg-canvas/85 px-4 py-2.5 font-mono text-xs text-muted hover:border-hairline-strong hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
               <Command className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>Command Palette</span>
