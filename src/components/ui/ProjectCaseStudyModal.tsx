@@ -98,17 +98,22 @@ export function ProjectCaseStudyModal({
   const { showToast } = useToast();
   const [activeTab, setActiveTab] = useState<CaseStudyTabId>('impact');
   const [copiedLink, setCopiedLink] = useState<boolean>(false);
+  const [prevProjectId, setPrevProjectId] = useState<string | null>(
+    project?.id ?? null
+  );
+
+  const currentProjectId = project?.id ?? null;
+  if (currentProjectId !== prevProjectId) {
+    setPrevProjectId(currentProjectId);
+    if (currentProjectId !== null) {
+      setActiveTab('impact');
+      setCopiedLink(false);
+    }
+  }
 
   const modalRef = useRef<HTMLDivElement | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
-
-  useEffect(() => {
-    if (project) {
-      setActiveTab('impact');
-      setCopiedLink(false);
-    }
-  }, [project?.id]);
 
   // Strict keyboard focus trap, Escape close, focus restore, and scroll lock
   useEffect(() => {

@@ -207,7 +207,7 @@ export function KeepyUppyCanvas() {
   }, []);
 
   const stepPhysics = useCallback(
-    (now: number) => {
+    function step(now: number) {
       const dt = Math.min(0.033, (now - lastTimeRef.current) / 1000);
       lastTimeRef.current = now;
 
@@ -283,7 +283,7 @@ export function KeepyUppyCanvas() {
         return;
       }
 
-      rafIdRef.current = window.requestAnimationFrame(stepPhysics);
+      rafIdRef.current = window.requestAnimationFrame(step);
     },
     [drawFrame, getFloorY]
   );

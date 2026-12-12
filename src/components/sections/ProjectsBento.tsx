@@ -1,6 +1,8 @@
 import { ArrowRight, ArrowUpRight, Lock, Shield } from 'lucide-react';
 import { motion } from 'motion/react';
 import {
+  Suspense,
+  lazy,
   useCallback,
   useEffect,
   useRef,
@@ -25,10 +27,13 @@ import { MyRootsSandbox } from '../sandboxes/MyRootsSandbox';
 import { QalbanionSandbox } from '../sandboxes/QalbanionSandbox';
 import { SelectTubeSandbox } from '../sandboxes/SelectTubeSandbox';
 import { GitHubIcon } from '../ui/GitHubIcon';
-import {
-  ProjectCaseStudyModal,
-  type ProjectCaseStudy,
-} from '../ui/ProjectCaseStudyModal';
+import type { ProjectCaseStudy } from '../ui/ProjectCaseStudyModal';
+
+const ProjectCaseStudyModal = lazy(() =>
+  import('../ui/ProjectCaseStudyModal').then((mod) => ({
+    default: mod.ProjectCaseStudyModal,
+  }))
+);
 
 interface CachedCardMetrics {
   el: HTMLElement;
@@ -698,10 +703,14 @@ export function ProjectsBento() {
         </ul>
       </div>
 
-      <ProjectCaseStudyModal
-        project={selectedProject}
-        onClose={handleCloseSpec}
-      />
+      {selectedProject !== null && (
+        <Suspense fallback={null}>
+          <ProjectCaseStudyModal
+            project={selectedProject}
+            onClose={handleCloseSpec}
+          />
+        </Suspense>
+      )}
     </section>
   );
 }

@@ -339,11 +339,12 @@ export function ScrollTachometer() {
       rafIdRef.current = window.requestAnimationFrame(tick);
     };
 
+    const physics = physicsRef.current;
+
     const wakeEngine = () => {
-      const state = physicsRef.current;
-      if (state.running) return;
-      state.running = true;
-      state.lastTickAt = performance.now();
+      if (physics.running) return;
+      physics.running = true;
+      physics.lastTickAt = performance.now();
       rafIdRef.current = window.requestAnimationFrame(tick);
     };
 
@@ -354,7 +355,7 @@ export function ScrollTachometer() {
         window.cancelAnimationFrame(rafIdRef.current);
         rafIdRef.current = null;
       }
-      physicsRef.current.running = false;
+      physics.running = false;
     };
   }, [calmMode, paintCluster]);
 

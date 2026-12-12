@@ -5,6 +5,7 @@ import { useToast } from '../components/ui/ToastProvider';
 
 interface UseGlobalShortcutsOptions {
   isCommandPaletteOpen: boolean;
+  onToggleCommandPalette: () => void;
 }
 
 function isEditableElement(target: EventTarget | null): boolean {
@@ -19,12 +20,19 @@ function isEditableElement(target: EventTarget | null): boolean {
 
 export function useGlobalShortcuts({
   isCommandPaletteOpen,
+  onToggleCommandPalette,
 }: UseGlobalShortcutsOptions): void {
   const { theme, toggleTheme, calmMode, toggleCalmMode } = usePreferences();
   const { showToast } = useToast();
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        onToggleCommandPalette();
+        return;
+      }
+
       if (isCommandPaletteOpen) return;
       if (event.defaultPrevented) return;
       if (event.metaKey || event.ctrlKey || event.altKey) return;
@@ -78,6 +86,7 @@ export function useGlobalShortcuts({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [
     isCommandPaletteOpen,
+    onToggleCommandPalette,
     theme,
     toggleTheme,
     calmMode,

@@ -32,7 +32,7 @@
   <line x1="200" y1="64.5" x2="1000" y2="64.5" stroke="url(#topHighlight)" stroke-width="1" />
 
   <!-- Status Pill -->
-  <rect x="124" y="122" width="594" height="36" rx="18" fill="#0A0A0B" stroke="rgba(255, 255, 255, 0.1)" stroke-width="1" />
+  <rect x="124" y="122" width="626" height="36" rx="18" fill="#0A0A0B" stroke="rgba(255, 255, 255, 0.1)" stroke-width="1" />
   <circle cx="146" cy="140" r="4.5" fill="#10B981" />
   <text
     x="164"

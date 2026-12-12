@@ -1,4 +1,4 @@
-import { Command, Moon, Sun } from 'lucide-react';
+import { Command, Menu, Moon, Sun, X } from 'lucide-react';
 import {
   AnimatePresence,
   motion,
@@ -21,6 +21,7 @@ const NAV_LINKS = [
   { id: 'mind', label: 'Mind', href: '#mind' },
   { id: 'work', label: 'Work', href: '#work' },
   { id: 'craft', label: 'Craft', href: '#craft' },
+  { id: 'off-clock', label: 'Beyond', href: '#off-clock' },
   { id: 'telemetry', label: 'Telemetry', href: '#telemetry' },
 ] as const;
 
@@ -37,6 +38,7 @@ export function Navbar({ onOpenCommandPalette }: NavbarProps) {
   const [isScrolled, setIsScrolled] = useState<boolean>(false);
   const [activeHref, setActiveHref] = useState<NavHref>('#hero');
   const [hoveredHref, setHoveredHref] = useState<NavHref | null>(null);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
 
   useMotionValueEvent(scrollY, 'change', (latest) => {
     const nextScrolled = latest > 48;
@@ -108,7 +110,7 @@ export function Navbar({ onOpenCommandPalette }: NavbarProps) {
   const pillTransition = calmMode ? CALM_FADE : snappySpring;
 
   return (
-    <header className="pointer-events-none fixed inset-x-0 top-4 z-40 flex justify-center px-4">
+    <header className="pointer-events-none fixed inset-x-0 top-4 z-40 flex flex-col items-center px-4">
       <nav
         aria-label="Primary"
         className={cn(
@@ -282,8 +284,68 @@ export function Navbar({ onOpenCommandPalette }: NavbarProps) {
               {isMac ? '⌘K' : 'Ctrl K'}
             </kbd>
           </motion.button>
+
+          {/* Mobile section menu toggle */}
+          <motion.button
+            type="button"
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            aria-expanded={mobileMenuOpen}
+            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            whileTap={tapMotion}
+            transition={pillTransition}
+            className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-hairline bg-surface text-muted hover:border-hairline-strong hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:hidden"
+          >
+            {mobileMenuOpen ? (
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+            ) : (
+              <Menu className="h-3.5 w-3.5" aria-hidden="true" />
+            )}
+          </motion.button>
         </div>
       </nav>
+
+      {/* Mobile section dropdown */}
+      <AnimatePresence>
+        {mobileMenuOpen && (
+          <motion.div
+            initial={calmMode ? { opacity: 0 } : { opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={calmMode ? { opacity: 0 } : { opacity: 0, y: -4 }}
+            transition={pillTransition}
+            className="pointer-events-auto mt-2 grid w-full max-w-xs grid-cols-2 gap-1 rounded-2xl border border-hairline bg-[var(--glass-bg)] p-2 shadow-[0_16px_40px_rgba(0,0,0,0.22)] backdrop-blur-md sm:hidden"
+          >
+            {NAV_LINKS.map((item) => {
+              const isActive = activeHref === item.href;
+              return (
+                <button
+                  key={item.href}
+                  type="button"
+                  onClick={() => {
+                    setActiveHref(item.href);
+                    setMobileMenuOpen(false);
+                    scrollTo(item.href);
+                  }}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={cn(
+                    'flex cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent',
+                    isActive
+                      ? 'border border-hairline bg-surface-hover text-ink'
+                      : 'text-muted hover:bg-surface-hover/60 hover:text-ink'
+                  )}
+                >
+                  <span>{item.label}</span>
+                  {isActive && (
+                    <span
+                      aria-hidden="true"
+                      className="h-1.5 w-1.5 rounded-full bg-accent"
+                    />
+                  )}
+                </button>
+              );
+            })}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
   );
 }
