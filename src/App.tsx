@@ -1,0 +1,53 @@
+import { useState } from 'react';
+import { Navbar } from './components/layout/Navbar';
+import { TelemetryFooter } from './components/layout/TelemetryFooter';
+import { SmoothScrollProvider } from './components/providers/SmoothScrollProvider';
+import { Hero } from './components/sections/Hero';
+import { ProjectsBento } from './components/sections/ProjectsBento';
+import { CommandPalette } from './components/ui/CommandPalette';
+import { PreferencesProvider } from './context/PreferencesContext';
+
+function PortfolioShell() {
+  const [commandOpen, setCommandOpen] = useState(false);
+
+  return (
+    <div className="relative flex min-h-svh flex-col bg-canvas text-ink">
+      {/* Subtle radial-masked dot grid */}
+      <div
+        aria-hidden="true"
+        className="bg-dot-grid pointer-events-none fixed inset-0 z-0"
+      />
+
+      {/* Lightweight zero-image SVG noise/grain overlay */}
+      <div
+        aria-hidden="true"
+        className="bg-noise-overlay fixed inset-0 z-50"
+      />
+
+      <Navbar onOpenCommandPalette={() => setCommandOpen(true)} />
+
+      <main className="relative z-10 flex-1">
+        <Hero onOpenCommandPalette={() => setCommandOpen(true)} />
+        <ProjectsBento />
+      </main>
+
+      <div className="relative z-10">
+        <TelemetryFooter />
+      </div>
+
+      <CommandPalette open={commandOpen} onOpenChange={setCommandOpen} />
+    </div>
+  );
+}
+
+export function App() {
+  return (
+    <PreferencesProvider>
+      <SmoothScrollProvider>
+        <PortfolioShell />
+      </SmoothScrollProvider>
+    </PreferencesProvider>
+  );
+}
+
+export default App;
