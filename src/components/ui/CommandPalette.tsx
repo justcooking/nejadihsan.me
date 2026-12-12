@@ -1,13 +1,17 @@
 import { Command } from 'cmdk';
 import {
   ArrowUpRight,
+  CalendarCheck2,
   Check,
   Compass,
   Copy,
+  Heart,
   Layers,
   Mail,
   Moon,
   ShieldCheck,
+  Smartphone,
+  Sparkles,
   Sun,
   Terminal,
 } from 'lucide-react';
@@ -25,7 +29,14 @@ interface CommandPaletteProps {
 }
 
 const CONTACT_EMAIL = 'hello@nejadihsan.me';
-const GITHUB_URL = 'https://github.com/nejadihsan';
+
+const EXTERNAL_LINKS = {
+  qalbanion: 'https://qalbanion.vercel.app',
+  ideamine: 'https://ideamine-iota.vercel.app',
+  ihsanify: 'https://ihsanify.vercel.app',
+  selectTube: 'https://justcooking.github.io/Select-Tube',
+  github: 'https://github.com/justcooking',
+} as const;
 
 const CALM_PALETTE_TRANSITION = {
   duration: 0.08,
@@ -64,6 +75,14 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
     [onOpenChange, scrollTo]
   );
 
+  const handleOpenExternal = useCallback(
+    (url: string) => {
+      onOpenChange(false);
+      window.open(url, '_blank', 'noopener,noreferrer');
+    },
+    [onOpenChange]
+  );
+
   const handleCopyEmail = useCallback(async () => {
     try {
       await navigator.clipboard.writeText(CONTACT_EMAIL);
@@ -73,11 +92,6 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
       window.location.href = `mailto:${CONTACT_EMAIL}`;
     }
   }, []);
-
-  const handleOpenGitHub = useCallback(() => {
-    onOpenChange(false);
-    window.open(GITHUB_URL, '_blank', 'noopener,noreferrer');
-  }, [onOpenChange]);
 
   const dialogTransition = calmMode
     ? CALM_PALETTE_TRANSITION
@@ -119,7 +133,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
                 />
                 <Command.Input
                   autoFocus
-                  placeholder="Type a command or search..."
+                  placeholder="Type a command, app, or section..."
                   className="h-12 w-full bg-transparent text-sm text-ink placeholder:text-muted focus:outline-none"
                 />
                 <kbd className="hidden sm:inline-flex items-center rounded border border-hairline bg-canvas/80 px-1.5 py-0.5 font-mono text-[10px] leading-none text-muted shadow-[0_1px_0_var(--border-subtle)]">
@@ -127,14 +141,69 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
                 </kbd>
               </div>
 
-              <Command.List className="max-h-[340px] overflow-y-auto p-2">
+              <Command.List className="max-h-[360px] overflow-y-auto p-2">
                 <Command.Empty className="py-8 text-center font-mono text-xs text-muted">
                   No matching commands found.
                 </Command.Empty>
 
                 <Command.Group
-                  heading="Navigation"
+                  heading="Projects & Live Apps"
                   className="px-2 py-1.5 font-mono text-[11px] uppercase tracking-wider text-muted"
+                >
+                  <CommandItem
+                    calmMode={calmMode}
+                    onSelect={() =>
+                      handleOpenExternal(EXTERNAL_LINKS.qalbanion)
+                    }
+                    icon={<Heart className="h-4 w-4 text-accent" />}
+                    label="Launch Qalbanion (Live App)"
+                    trailing={
+                      <ArrowUpRight className="h-3.5 w-3.5 text-muted" />
+                    }
+                  />
+                  <CommandItem
+                    calmMode={calmMode}
+                    onSelect={() => handleOpenExternal(EXTERNAL_LINKS.ideamine)}
+                    icon={<Sparkles className="h-4 w-4 text-accent" />}
+                    label="Launch IdeaMine (Live Vault)"
+                    trailing={
+                      <ArrowUpRight className="h-3.5 w-3.5 text-muted" />
+                    }
+                  />
+                  <CommandItem
+                    calmMode={calmMode}
+                    onSelect={() => handleOpenExternal(EXTERNAL_LINKS.ihsanify)}
+                    icon={<CalendarCheck2 className="h-4 w-4 text-accent" />}
+                    label="Launch Ihsanify (Live Planner)"
+                    trailing={
+                      <ArrowUpRight className="h-3.5 w-3.5 text-muted" />
+                    }
+                  />
+                  <CommandItem
+                    calmMode={calmMode}
+                    onSelect={() =>
+                      handleOpenExternal(EXTERNAL_LINKS.selectTube)
+                    }
+                    icon={<Smartphone className="h-4 w-4 text-accent" />}
+                    label="Explore Select Tube (APK & Release)"
+                    trailing={
+                      <ArrowUpRight className="h-3.5 w-3.5 text-muted" />
+                    }
+                  />
+                  <CommandItem
+                    calmMode={calmMode}
+                    onSelect={() => handleOpenExternal(EXTERNAL_LINKS.github)}
+                    icon={<GitHubIcon className="h-4 w-4" />}
+                    label="GitHub Profile (@justcooking)"
+                    trailing={
+                      <ArrowUpRight className="h-3.5 w-3.5 text-muted" />
+                    }
+                  />
+                </Command.Group>
+
+                <Command.Group
+                  heading="Navigation"
+                  className="mt-1 px-2 py-1.5 font-mono text-[11px] uppercase tracking-wider text-muted"
                 >
                   <CommandItem
                     calmMode={calmMode}
@@ -227,14 +296,9 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
                     }}
                     icon={<Mail className="h-4 w-4" />}
                     label="Compose Email"
-                    trailing={<ArrowUpRight className="h-3.5 w-3.5 text-muted" />}
-                  />
-                  <CommandItem
-                    calmMode={calmMode}
-                    onSelect={handleOpenGitHub}
-                    icon={<GitHubIcon className="h-4 w-4" />}
-                    label="Open GitHub Profile"
-                    trailing={<ArrowUpRight className="h-3.5 w-3.5 text-muted" />}
+                    trailing={
+                      <ArrowUpRight className="h-3.5 w-3.5 text-muted" />
+                    }
                   />
                 </Command.Group>
               </Command.List>

@@ -3,9 +3,9 @@ import {
   ArrowDownRight,
   Bot,
   Command,
-  Globe,
   Shield,
   ShieldCheck,
+  Smartphone,
 } from 'lucide-react';
 import {
   motion,
@@ -26,21 +26,22 @@ interface HeroProps {
 
 const FOCUS_PILLARS = [
   {
-    icon: Globe,
-    label: 'Web Engineering',
-    detail: '60fps tactile interfaces, design systems, and keyboard-first UX.',
+    icon: Smartphone,
+    label: 'Local-First Web & Mobile',
+    detail:
+      'React 19, TypeScript, and Kotlin (Jetpack Compose) apps built for speed, offline resilience, and zero-tracker privacy.',
   },
   {
     icon: Bot,
-    label: 'Agentic AI & Automation',
+    label: 'Agent Architecture & Backends',
     detail:
-      'Deterministic tool-use pipelines and human-in-the-loop orchestration.',
+      'Java Spring Boot services, PostgreSQL/Supabase data layers, and local-first AI vaults with deterministic guardrails.',
   },
   {
     icon: Shield,
-    label: 'Cyber Mental Health & Child Safety',
+    label: 'Humane & Child-Safe Systems',
     detail:
-      'Consent-first motion, calm defaults, and protective digital architecture.',
+      'Child-safe media engines, anti-streak mental health tools, and consent-first motion that protect human attention.',
   },
 ] as const;
 
@@ -181,7 +182,10 @@ export function Hero({ onOpenCommandPalette }: HeroProps) {
                 aria-hidden="true"
                 className="h-1.5 w-1.5 rounded-full bg-accent"
               />
-              <span>DESIGN ENGINEERING • AGENTIC AI • CYBER SAFETY</span>
+              <span>
+                HUMANE SYSTEMS • LOCAL-FIRST WEB &amp; MOBILE • AGENT
+                ARCHITECTURE
+              </span>
             </div>
 
             <motion.button
@@ -212,9 +216,15 @@ export function Hero({ onOpenCommandPalette }: HeroProps) {
                 <span className="relative h-1.5 w-1.5 rounded-full bg-accent" />
               </span>
               {calmMode ? (
-                <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <ShieldCheck
+                  className="h-3.5 w-3.5 shrink-0"
+                  aria-hidden="true"
+                />
               ) : (
-                <Activity className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
+                <Activity
+                  className="h-3.5 w-3.5 shrink-0 text-accent"
+                  aria-hidden="true"
+                />
               )}
               <span>
                 {calmMode
@@ -229,8 +239,8 @@ export function Hero({ onOpenCommandPalette }: HeroProps) {
             variants={HERO_ITEM_VARIANTS}
             className="max-w-3xl text-balance text-4xl font-semibold tracking-tight text-ink sm:text-5xl md:text-6xl md:leading-[1.05]"
           >
-            Nejad Ihsan — engineering calm, high-precision web interfaces &amp;
-            safer intelligent systems.
+            Nejad Ihsan — building intention-driven, privacy-first software from
+            child-safe media engines to local-first AI vaults.
           </motion.h1>
 
           {/* Concise Subheadline */}
@@ -238,9 +248,10 @@ export function Hero({ onOpenCommandPalette }: HeroProps) {
             variants={HERO_ITEM_VARIANTS}
             className="max-w-2xl text-pretty text-base leading-relaxed text-muted sm:text-lg"
           >
-            Working at the intersection of tactile web engineering, autonomous
-            AI workflows, and humane cyber mental health &amp; child protection
-            architecture—built with restraint, speed, and consent-first defaults.
+            Shipping across React 19 / TypeScript, Kotlin (Jetpack Compose),
+            Java Spring Boot, and PostgreSQL/Supabase—crafting anti-streak
+            mental health tools, curated media players, and autonomous workflows
+            engineered to protect human attention rather than exploit it.
           </motion.p>
 
           {/* Magnetic Primary CTA + Command Palette Secondary Action */}
