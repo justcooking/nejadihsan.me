@@ -1,5 +1,6 @@
 import {
   ArrowRight,
+  ArrowUpRight,
   Cpu,
   Lock,
   ShieldCheck,
@@ -25,13 +26,20 @@ export interface TradeoffItem {
   guarantee: string;
 }
 
+export interface ProjectExternalLink {
+  label: string;
+  href: string;
+}
+
 export interface ProjectCaseStudy {
   id: string;
   title: string;
   domain: string;
   badge: string;
+  visibility: 'Public' | 'Private Repo';
   summary: string;
   tags: readonly string[];
+  links?: readonly ProjectExternalLink[];
   impact: {
     problem: string;
     humanOutcome: string;
@@ -39,6 +47,7 @@ export interface ProjectCaseStudy {
   };
   architecture: {
     overview: string;
+    pipelineLabel: string;
     nodes: readonly [
       ArchitectureFlowNode,
       ArchitectureFlowNode,
@@ -61,8 +70,8 @@ interface ProjectCaseStudyModalProps {
 type CaseStudyTabId = 'impact' | 'architecture' | 'security';
 
 const TABS: readonly { id: CaseStudyTabId; label: string }[] = [
-  { id: 'impact', label: 'Problem & Human Impact' },
-  { id: 'architecture', label: 'System & Agent Architecture' },
+  { id: 'impact', label: 'Problem & Humane Philosophy' },
+  { id: 'architecture', label: 'System Architecture' },
   { id: 'security', label: 'Security & Privacy Trade-offs' },
 ] as const;
 
@@ -77,14 +86,12 @@ export function ProjectCaseStudyModal({
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
 
-  // Reset to first tab whenever a new project opens
   useEffect(() => {
     if (project) {
       setActiveTab('impact');
     }
   }, [project?.id]);
 
-  // Escape key handler, focus management, and clean scroll lock (native + Lenis)
   useEffect(() => {
     if (!project) return;
 
@@ -172,7 +179,7 @@ export function ProjectCaseStudyModal({
                     ·
                   </span>
                   <span className="rounded-full border border-hairline bg-canvas px-2 py-0.5 font-mono text-[10px] text-muted">
-                    {project.badge}
+                    {project.visibility}
                   </span>
                 </div>
 
@@ -272,7 +279,7 @@ export function ProjectCaseStudyModal({
 
                       <div className="rounded-2xl border border-hairline bg-canvas/70 p-4">
                         <p className="font-mono text-[10px] uppercase tracking-wider text-accent">
-                          Human Impact
+                          Humane Outcome
                         </p>
                         <p className="mt-2 text-sm leading-relaxed text-ink/90">
                           {project.impact.humanOutcome}
@@ -286,7 +293,7 @@ export function ProjectCaseStudyModal({
                           className="h-3.5 w-3.5 text-accent"
                           aria-hidden="true"
                         />
-                        <span>Protective Design Principles</span>
+                        <span>Engineering &amp; Humane Principles</span>
                       </div>
                       <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
                         {project.impact.principles.map((principle) => (
@@ -324,20 +331,19 @@ export function ProjectCaseStudyModal({
 
                     {/* Clean SVG + CSS Node Flow Diagram */}
                     <div className="rounded-2xl border border-hairline bg-canvas/80 p-4 sm:p-5">
-                      <div className="mb-3 flex items-center justify-between gap-2">
+                      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                         <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-muted">
                           <Cpu
                             className="h-3.5 w-3.5 text-accent"
                             aria-hidden="true"
                           />
-                          <span>Execution Pipeline</span>
+                          <span>System Architecture Flow</span>
                         </span>
                         <span className="font-mono text-[10px] text-accent">
-                          Input → Filter → Reasoning → Intervention
+                          {project.architecture.pipelineLabel}
                         </span>
                       </div>
 
-                      {/* Desktop SVG Connector Rail */}
                       <svg
                         aria-hidden="true"
                         viewBox="0 0 800 24"
@@ -429,10 +435,7 @@ export function ProjectCaseStudyModal({
                             key={invariant}
                             className="flex items-start gap-2 font-mono text-[11px] leading-relaxed text-ink/90"
                           >
-                            <span
-                              aria-hidden="true"
-                              className="text-accent"
-                            >
+                            <span aria-hidden="true" className="text-accent">
                               ›
                             </span>
                             <span>{invariant}</span>
@@ -507,9 +510,26 @@ export function ProjectCaseStudyModal({
                 ))}
               </ul>
 
-              <span className="font-mono text-[10px] text-muted">
-                {calmMode ? 'Calm Mode: Instant Fade' : 'Spatial Spec View'}
-              </span>
+              {project.links && project.links.length > 0 ? (
+                <div className="flex flex-wrap items-center gap-2">
+                  {project.links.map((link) => (
+                    <a
+                      key={link.href}
+                      href={link.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 rounded-full border border-hairline bg-surface px-2.5 py-1 font-mono text-[10px] text-ink hover:border-accent/60 hover:text-accent"
+                    >
+                      <span>{link.label}</span>
+                      <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                    </a>
+                  ))}
+                </div>
+              ) : (
+                <span className="font-mono text-[10px] text-muted">
+                  {calmMode ? 'Calm Mode: Instant Fade' : 'Spatial Spec View'}
+                </span>
+              )}
             </div>
           </motion.div>
         </div>
