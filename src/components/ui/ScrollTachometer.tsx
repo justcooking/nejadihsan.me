@@ -14,8 +14,8 @@ interface SectionDot {
 
 const SECTION_DOTS: readonly SectionDot[] = [
   { id: 'hero', label: 'Overview', href: '#hero' },
-  { id: 'mind', label: 'Mind & Logic', href: '#mind' },
   { id: 'work', label: 'Work', href: '#work' },
+  { id: 'mind', label: 'Mind & Logic', href: '#mind' },
   { id: 'craft', label: 'Craft', href: '#craft' },
   {
     id: 'off-clock',
@@ -216,7 +216,10 @@ export function ScrollTachometer() {
 
     const tick = (now: number) => {
       const state = physicsRef.current;
-      const dt = Math.min(0.05, Math.max(0.001, (now - state.lastTickAt) / 1000));
+      const dt = Math.min(
+        0.05,
+        Math.max(0.001, (now - state.lastTickAt) / 1000)
+      );
       state.lastTickAt = now;
 
       const currentScrollY = window.scrollY;
@@ -339,12 +342,11 @@ export function ScrollTachometer() {
       rafIdRef.current = window.requestAnimationFrame(tick);
     };
 
-    const physics = physicsRef.current;
-
     const wakeEngine = () => {
-      if (physics.running) return;
-      physics.running = true;
-      physics.lastTickAt = performance.now();
+      const state = physicsRef.current;
+      if (state.running) return;
+      state.running = true;
+      state.lastTickAt = performance.now();
       rafIdRef.current = window.requestAnimationFrame(tick);
     };
 
@@ -355,13 +357,13 @@ export function ScrollTachometer() {
         window.cancelAnimationFrame(rafIdRef.current);
         rafIdRef.current = null;
       }
-      physics.running = false;
+      physicsRef.current.running = false;
     };
   }, [calmMode, paintCluster]);
 
   // Passive IntersectionObserver for bottom section quick-jump dots
   useEffect(() => {
-    const observedIds = ['hero', 'mind', 'work', 'craft', 'off-clock', 'telemetry'];
+    const observedIds = ['hero', 'work', 'mind', 'craft', 'off-clock', 'telemetry'];
     const elements = observedIds
       .map((id) => document.getElementById(id))
       .filter((el): el is HTMLElement => el !== null);

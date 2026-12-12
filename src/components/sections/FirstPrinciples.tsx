@@ -719,7 +719,7 @@ export function FirstPrinciples() {
       >
         <div>
           <p className="font-mono text-xs uppercase tracking-wider text-accent">
-            01 / First Principles: Mind &amp; Logic
+            02 / First Principles: Mind &amp; Logic
           </p>
           <h2 className="mt-1 text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
             Why Humane Defaults Matter

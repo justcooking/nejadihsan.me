@@ -22,11 +22,7 @@ import {
 import { AnimatePresence, motion } from 'motion/react';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { easeOutExpo } from '../../config/motion';
-import {
-  CONTACT_EMAIL,
-  GITHUB_PROFILE_URL,
-  GMAIL_COMPOSE_URL,
-} from '../../config/site';
+import { CONTACT_EMAIL, GITHUB_PROFILE_URL } from '../../config/site';
 import { usePreferences } from '../../context/PreferencesContext';
 import { cn } from '../../lib/utils';
 import { useSmoothScroll } from '../providers/SmoothScrollProvider';
@@ -281,16 +277,16 @@ export function CommandPalette({
                   />
                   <CommandItem
                     calmMode={calmMode}
-                    onSelect={() => handleNavigate('#mind')}
-                    icon={<Sparkles className="h-4 w-4" />}
-                    label="First Principles: Mind & Logic"
+                    onSelect={() => handleNavigate('#work')}
+                    icon={<Layers className="h-4 w-4" />}
+                    label="Projects & Interactive Sandboxes"
                     shortcut="01"
                   />
                   <CommandItem
                     calmMode={calmMode}
-                    onSelect={() => handleNavigate('#work')}
-                    icon={<Layers className="h-4 w-4" />}
-                    label="Projects & Interactive Sandboxes"
+                    onSelect={() => handleNavigate('#mind')}
+                    icon={<Sparkles className="h-4 w-4" />}
+                    label="First Principles: Mind & Logic"
                     shortcut="02"
                   />
                   <CommandItem
@@ -389,9 +385,12 @@ export function CommandPalette({
                   />
                   <CommandItem
                     calmMode={calmMode}
-                    onSelect={() => handleOpenExternal(GMAIL_COMPOSE_URL)}
-                    icon={<Mail className="h-4 w-4 text-accent" />}
-                    label={`Contact via Gmail (${CONTACT_EMAIL})`}
+                    onSelect={() => {
+                      onOpenChange(false);
+                      window.location.href = `mailto:${CONTACT_EMAIL}`;
+                    }}
+                    icon={<Mail className="h-4 w-4" />}
+                    label="Compose Email"
                     trailing={
                       <ArrowUpRight className="h-3.5 w-3.5 text-muted" />
                     }

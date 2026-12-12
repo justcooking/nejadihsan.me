@@ -1,8 +1,6 @@
 import { ArrowRight, ArrowUpRight, Lock, Shield } from 'lucide-react';
 import { motion } from 'motion/react';
 import {
-  Suspense,
-  lazy,
   useCallback,
   useEffect,
   useRef,
@@ -27,13 +25,10 @@ import { MyRootsSandbox } from '../sandboxes/MyRootsSandbox';
 import { QalbanionSandbox } from '../sandboxes/QalbanionSandbox';
 import { SelectTubeSandbox } from '../sandboxes/SelectTubeSandbox';
 import { GitHubIcon } from '../ui/GitHubIcon';
-import type { ProjectCaseStudy } from '../ui/ProjectCaseStudyModal';
-
-const ProjectCaseStudyModal = lazy(() =>
-  import('../ui/ProjectCaseStudyModal').then((mod) => ({
-    default: mod.ProjectCaseStudyModal,
-  }))
-);
+import {
+  ProjectCaseStudyModal,
+  type ProjectCaseStudy,
+} from '../ui/ProjectCaseStudyModal';
 
 interface CachedCardMetrics {
   el: HTMLElement;
@@ -262,7 +257,7 @@ export function ProjectsBento() {
       <div className="mb-10 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="font-mono text-xs uppercase tracking-wider text-accent">
-            02 / Shipped Systems &amp; Sandboxes
+            01 / Shipped Systems &amp; Sandboxes
           </p>
           <h2 className="mt-1 text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
             Flagship Engineering Work
@@ -703,14 +698,10 @@ export function ProjectsBento() {
         </ul>
       </div>
 
-      {selectedProject !== null && (
-        <Suspense fallback={null}>
-          <ProjectCaseStudyModal
-            project={selectedProject}
-            onClose={handleCloseSpec}
-          />
-        </Suspense>
-      )}
+      <ProjectCaseStudyModal
+        project={selectedProject}
+        onClose={handleCloseSpec}
+      />
     </section>
   );
 }
