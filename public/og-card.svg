@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" fill="none">
+  <defs>
+    <pattern id="dotGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="1" fill="rgba(255, 255, 255, 0.08)" />
+    </pattern>
+    <radialGradient id="gridMaskGrad" cx="50%" cy="30%" r="65%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="1" />
+      <stop offset="60%" stop-color="#FFFFFF" stop-opacity="0.55" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+    </radialGradient>
+    <mask id="gridMask">
+      <rect width="1200" height="630" fill="url(#gridMaskGrad)" />
+    </mask>
+    <radialGradient id="emeraldGlow" cx="18%" cy="18%" r="55%">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0.16" />
+      <stop offset="70%" stop-color="#10B981" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="topHighlight" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0" />
+      <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+
+  <!-- Cinema-Dark Canvas -->
+  <rect width="1200" height="630" fill="#0A0A0B" />
+  <rect width="1200" height="630" fill="url(#dotGrid)" mask="url(#gridMask)" />
+
+  <!-- Framed Hero Surface Card -->
+  <rect x="72" y="64" width="1056" height="502" rx="28" fill="#121214" stroke="rgba(255, 255, 255, 0.1)" stroke-width="1" />
+  <rect x="72" y="64" width="1056" height="502" rx="28" fill="url(#emeraldGlow)" />
+  <line x1="200" y1="64.5" x2="1000" y2="64.5" stroke="url(#topHighlight)" stroke-width="1" />
+
+  <!-- Status Pill -->
+  <rect x="124" y="122" width="594" height="36" rx="18" fill="#0A0A0B" stroke="rgba(255, 255, 255, 0.1)" stroke-width="1" />
+  <circle cx="146" cy="140" r="4.5" fill="#10B981" />
+  <text
+    x="164"
+    y="145"
+    fill="#A1A1AA"
+    font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace"
+    font-size="13"
+    letter-spacing="1.4"
+  >
+    HUMANE SYSTEMS &#xB7; LOCAL-FIRST WEB &amp; MOBILE &#xB7; AGENT ARCHITECTURE
+  </text>
+
+  <!-- Primary Editorial Display Title -->
+  <text
+    x="124"
+    y="258"
+    fill="#F4F4F5"
+    font-family="'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif"
+    font-size="76"
+    font-weight="600"
+    letter-spacing="-2.4"
+  >
+    Nejad Ihsan
+  </text>
+
+  <!-- Subheadline -->
+  <text
+    x="124"
+    y="324"
+    fill="#A1A1AA"
+    font-family="'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif"
+    font-size="28"
+    font-weight="400"
+    letter-spacing="-0.4"
+  >
+    Engineering intention-driven, privacy-first software—from
+  </text>
+  <text
+    x="124"
+    y="364"
+    fill="#A1A1AA"
+    font-family="'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif"
+    font-size="28"
+    font-weight="400"
+    letter-spacing="-0.4"
+  >
+    child-safe media engines to local-first AI vaults.
+  </text>
+
+  <!-- Divider -->
+  <line x1="124" y1="448" x2="1076" y2="448" stroke="rgba(255, 255, 255, 0.08)" stroke-width="1" />
+
+  <!-- Footer Metadata Row -->
+  <text
+    x="124"
+    y="502"
+    fill="#71717A"
+    font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace"
+    font-size="15"
+  >
+    React 19 &#xB7; TypeScript &#xB7; Kotlin (Jetpack Compose) &#xB7; Spring Boot &#xB7; PostgreSQL
+  </text>
+
+  <!-- nejadihsan.me Footer Badge -->
+  <rect x="892" y="476" width="184" height="40" rx="20" fill="#0A0A0B" stroke="rgba(16, 185, 129, 0.35)" stroke-width="1" />
+  <circle cx="916" cy="496" r="4" fill="#10B981" />
+  <text
+    x="930"
+    y="501"
+    fill="#F4F4F5"
+    font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace"
+    font-size="15"
+    font-weight="500"
+  >
+    nejadihsan.me
+  </text>
+</svg>
