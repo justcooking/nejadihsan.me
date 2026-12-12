@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Suspense, lazy, useCallback, useState } from 'react';
 import { Navbar } from './components/layout/Navbar';
 import { TelemetryFooter } from './components/layout/TelemetryFooter';
 import { SmoothScrollProvider } from './components/providers/SmoothScrollProvider';
@@ -9,18 +9,37 @@ import {
 import { FirstPrinciples } from './components/sections/FirstPrinciples';
 import { Hero } from './components/sections/Hero';
 import { ProjectsBento } from './components/sections/ProjectsBento';
-import { CommandPalette } from './components/ui/CommandPalette';
 import { ScrollTachometer } from './components/ui/ScrollTachometer';
 import { ToastProvider } from './components/ui/ToastProvider';
 import { PreferencesProvider } from './context/PreferencesContext';
 import { useGlobalShortcuts } from './hooks/useGlobalShortcuts';
 
+const CommandPalette = lazy(() =>
+  import('./components/ui/CommandPalette').then((mod) => ({
+    default: mod.CommandPalette,
+  }))
+);
+
 function PortfolioShell() {
   const [commandOpen, setCommandOpen] = useState<boolean>(false);
+  const [hasMountedCommand, setHasMountedCommand] = useState<boolean>(false);
   const [expandedNoteId, setExpandedNoteId] =
     useState<EngineeringNoteId | null>('fail-closed-media');
 
-  useGlobalShortcuts({ isCommandPaletteOpen: commandOpen });
+  const openCommandPalette = useCallback(() => {
+    setHasMountedCommand(true);
+    setCommandOpen(true);
+  }, []);
+
+  const toggleCommandPalette = useCallback(() => {
+    setHasMountedCommand(true);
+    setCommandOpen((prev) => !prev);
+  }, []);
+
+  useGlobalShortcuts({
+    isCommandPaletteOpen: commandOpen,
+    onToggleCommandPalette: toggleCommandPalette,
+  });
 
   return (
     <div className="relative flex min-h-svh flex-col bg-canvas text-ink">
@@ -36,11 +55,11 @@ function PortfolioShell() {
         className="bg-noise-overlay fixed inset-0 z-50"
       />
 
-      <Navbar onOpenCommandPalette={() => setCommandOpen(true)} />
+      <Navbar onOpenCommandPalette={openCommandPalette} />
       <ScrollTachometer />
 
       <main className="relative z-10 flex-1">
-        <Hero onOpenCommandPalette={() => setCommandOpen(true)} />
+        <Hero onOpenCommandPalette={openCommandPalette} />
         <ProjectsBento />
         <FirstPrinciples />
         <EngineeringNotes
@@ -53,11 +72,15 @@ function PortfolioShell() {
         <TelemetryFooter />
       </div>
 
-      <CommandPalette
-        open={commandOpen}
-        onOpenChange={setCommandOpen}
-        onOpenEngineeringNote={setExpandedNoteId}
-      />
+      {hasMountedCommand && (
+        <Suspense fallback={null}>
+          <CommandPalette
+            open={commandOpen}
+            onOpenChange={setCommandOpen}
+            onOpenEngineeringNote={setExpandedNoteId}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }
