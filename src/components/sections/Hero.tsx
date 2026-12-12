@@ -277,10 +277,34 @@ export function Hero({ onOpenCommandPalette }: HeroProps) {
             engineered to protect human attention rather than exploit it.
           </motion.p>
 
+          {/* Academic Cohort & Internship Availability Strip */}
+          <motion.div
+            variants={HERO_ITEM_VARIANTS}
+            className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[11px] tabular-nums text-muted"
+          >
+            <span className="inline-flex items-center gap-2 text-ink/90">
+              <span
+                aria-hidden="true"
+                className="h-1.5 w-1.5 rounded-full bg-accent"
+              />
+              <span>B.Tech CSE @ IIIT Kottayam (&apos;29)</span>
+            </span>
+            <span aria-hidden="true" className="text-hairline-strong">
+              &bull;
+            </span>
+            <span>Post-Sem 3 Break</span>
+            <span aria-hidden="true" className="text-hairline-strong">
+              &bull;
+            </span>
+            <span className="text-accent">
+              Open to SWE / Design Engineering Internships
+            </span>
+          </motion.div>
+
           {/* Magnetic Primary CTA + Command Palette Secondary Action */}
           <motion.div
             variants={HERO_ITEM_VARIANTS}
-            className="flex flex-wrap items-center gap-3 pt-2"
+            className="flex flex-wrap items-center gap-3 pt-1"
           >
             <MagneticButton
               type="button"

@@ -7,10 +7,12 @@ import {
   Compass,
   Copy,
   FileCode2,
+  GraduationCap,
   Heart,
   Layers,
   Mail,
   Moon,
+  Radio,
   ShieldCheck,
   Smartphone,
   Sparkles,
@@ -33,6 +35,9 @@ interface CommandPaletteProps {
   onOpenChange: (open: boolean) => void;
   onOpenEngineeringNote?: (noteId: EngineeringNoteId) => void;
 }
+
+const ACADEMIC_SUMMARY_BLURB =
+  'Nejad Ihsan — B.Tech CSE @ IIIT Kottayam (2029, completed Sem 3) · https://nejadihsan.me · GitHub: @justcooking';
 
 const EXTERNAL_LINKS = {
   qalbanion: 'https://qalbanion.vercel.app',
@@ -61,6 +66,7 @@ export function CommandPalette({
   const { scrollTo } = useSmoothScroll();
   const { showToast } = useToast();
   const [copiedEmail, setCopiedEmail] = useState<boolean>(false);
+  const [copiedSummary, setCopiedSummary] = useState<boolean>(false);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -109,6 +115,17 @@ export function CommandPalette({
       window.setTimeout(() => setCopiedEmail(false), 1800);
     } catch {
       window.location.href = `mailto:${CONTACT_EMAIL}`;
+    }
+  }, [showToast]);
+
+  const handleCopyAcademicSummary = useCallback(async () => {
+    try {
+      await navigator.clipboard.writeText(ACADEMIC_SUMMARY_BLURB);
+      setCopiedSummary(true);
+      showToast('Copied academic & internship summary');
+      window.setTimeout(() => setCopiedSummary(false), 1800);
+    } catch {
+      showToast('Copy unavailable in this browser');
     }
   }, [showToast]);
 
@@ -256,6 +273,13 @@ export function CommandPalette({
                     onSelect={() => handleNavigate('#hero')}
                     icon={<Compass className="h-4 w-4" />}
                     label="Overview & Focus"
+                    shortcut="00"
+                  />
+                  <CommandItem
+                    calmMode={calmMode}
+                    onSelect={() => handleNavigate('#mind')}
+                    icon={<Sparkles className="h-4 w-4" />}
+                    label="First Principles: Mind & Logic"
                     shortcut="01"
                   />
                   <CommandItem
@@ -274,9 +298,9 @@ export function CommandPalette({
                   />
                   <CommandItem
                     calmMode={calmMode}
-                    onSelect={() => handleNavigate('#telemetry')}
-                    icon={<Terminal className="h-4 w-4" />}
-                    label="Telemetry & Ethos"
+                    onSelect={() => handleNavigate('#off-clock')}
+                    icon={<Radio className="h-4 w-4" />}
+                    label="Beyond the Terminal & Manifesto"
                     shortcut="04"
                   />
                 </Command.Group>
@@ -322,9 +346,26 @@ export function CommandPalette({
                 </Command.Group>
 
                 <Command.Group
-                  heading="Connect"
+                  heading="Contact & About"
                   className="mt-1 px-2 py-1.5 font-mono text-[11px] uppercase tracking-wider text-muted"
                 >
+                  <CommandItem
+                    calmMode={calmMode}
+                    onSelect={() => void handleCopyAcademicSummary()}
+                    icon={
+                      copiedSummary ? (
+                        <Check className="h-4 w-4 text-accent" />
+                      ) : (
+                        <GraduationCap className="h-4 w-4 text-accent" />
+                      )
+                    }
+                    label={
+                      copiedSummary
+                        ? 'Copied Academic & Internship Summary'
+                        : 'Copy Academic & Internship Summary'
+                    }
+                    shortcut="ATS"
+                  />
                   <CommandItem
                     calmMode={calmMode}
                     onSelect={() => void handleCopyEmail()}
