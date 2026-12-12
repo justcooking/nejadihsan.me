@@ -22,7 +22,11 @@ import {
 import { AnimatePresence, motion } from 'motion/react';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { easeOutExpo } from '../../config/motion';
-import { CONTACT_EMAIL, GITHUB_PROFILE_URL } from '../../config/site';
+import {
+  CONTACT_EMAIL,
+  GITHUB_PROFILE_URL,
+  GMAIL_COMPOSE_URL,
+} from '../../config/site';
 import { usePreferences } from '../../context/PreferencesContext';
 import { cn } from '../../lib/utils';
 import { useSmoothScroll } from '../providers/SmoothScrollProvider';
@@ -385,12 +389,9 @@ export function CommandPalette({
                   />
                   <CommandItem
                     calmMode={calmMode}
-                    onSelect={() => {
-                      onOpenChange(false);
-                      window.location.href = `mailto:${CONTACT_EMAIL}`;
-                    }}
-                    icon={<Mail className="h-4 w-4" />}
-                    label="Compose Email"
+                    onSelect={() => handleOpenExternal(GMAIL_COMPOSE_URL)}
+                    icon={<Mail className="h-4 w-4 text-accent" />}
+                    label={`Contact via Gmail (${CONTACT_EMAIL})`}
                     trailing={
                       <ArrowUpRight className="h-3.5 w-3.5 text-muted" />
                     }

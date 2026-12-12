@@ -2,7 +2,11 @@ import { ArrowUpRight, Check, Copy } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useCallback, useState } from 'react';
 import { snappySpring } from '../../config/motion';
-import { CONTACT_EMAIL, GITHUB_PROFILE_URL } from '../../config/site';
+import {
+  CONTACT_EMAIL,
+  GITHUB_PROFILE_URL,
+  GMAIL_COMPOSE_URL,
+} from '../../config/site';
 import { usePreferences } from '../../context/PreferencesContext';
 import { useIsMacPlatform } from '../../hooks/useDeviceCapabilities';
 import { cn } from '../../lib/utils';
@@ -92,9 +96,11 @@ export function TelemetryFooter() {
               </motion.button>
 
               <a
-                href={`mailto:${CONTACT_EMAIL}`}
-                aria-label={`Compose email to ${CONTACT_EMAIL}`}
-                title={`Compose email to ${CONTACT_EMAIL}`}
+                href={GMAIL_COMPOSE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Compose email to ${CONTACT_EMAIL} in Gmail`}
+                title={`Contact via Gmail (${CONTACT_EMAIL})`}
                 className="flex h-7 w-7 items-center justify-center rounded-full border border-hairline bg-canvas text-muted hover:border-hairline-strong hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               >
                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />

@@ -3,6 +3,7 @@ import {
   Check,
   Copy,
   Dumbbell,
+  Mail,
   Radio,
   Volume2,
   VolumeX,
@@ -10,7 +11,7 @@ import {
 import { motion } from 'motion/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { snappySpring, useMotionPreferences } from '../../config/motion';
-import { CONTACT_EMAIL } from '../../config/site';
+import { CONTACT_EMAIL, GMAIL_COMPOSE_URL } from '../../config/site';
 import { usePreferences } from '../../context/PreferencesContext';
 import { cn } from '../../lib/utils';
 import { useSmoothScroll } from '../providers/SmoothScrollProvider';
@@ -529,6 +530,17 @@ export function BeyondTerminal() {
               C
             </kbd>
           </motion.button>
+
+          <a
+            href={GMAIL_COMPOSE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 rounded-full border border-hairline bg-canvas px-4 py-2.5 text-sm font-medium text-ink hover:border-hairline-strong hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          >
+            <Mail className="h-4 w-4 text-accent" aria-hidden="true" />
+            <span>Contact via Email</span>
+            <ArrowUpRight className="h-3.5 w-3.5 text-muted" aria-hidden="true" />
+          </a>
 
           <button
             type="button"
