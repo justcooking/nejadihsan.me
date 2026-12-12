@@ -1,10 +1,12 @@
 import { Command } from 'cmdk';
 import {
   ArrowUpRight,
+  BookOpen,
   CalendarCheck2,
   Check,
   Compass,
   Copy,
+  FileCode2,
   Heart,
   Layers,
   Mail,
@@ -22,12 +24,14 @@ import { CONTACT_EMAIL, GITHUB_PROFILE_URL } from '../../config/site';
 import { usePreferences } from '../../context/PreferencesContext';
 import { cn } from '../../lib/utils';
 import { useSmoothScroll } from '../providers/SmoothScrollProvider';
+import type { EngineeringNoteId } from '../sections/EngineeringNotes';
 import { GitHubIcon } from './GitHubIcon';
 import { useToast } from './ToastProvider';
 
 interface CommandPaletteProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onOpenEngineeringNote?: (noteId: EngineeringNoteId) => void;
 }
 
 const EXTERNAL_LINKS = {
@@ -48,7 +52,11 @@ const STANDARD_PALETTE_TRANSITION = {
   ease: easeOutExpo,
 } as const;
 
-export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
+export function CommandPalette({
+  open,
+  onOpenChange,
+  onOpenEngineeringNote,
+}: CommandPaletteProps) {
   const { theme, setTheme, calmMode, toggleCalmMode } = usePreferences();
   const { scrollTo } = useSmoothScroll();
   const { showToast } = useToast();
@@ -74,6 +82,15 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
       scrollTo(target);
     },
     [onOpenChange, scrollTo]
+  );
+
+  const handleJumpToNote = useCallback(
+    (noteId: EngineeringNoteId) => {
+      onOpenChange(false);
+      onOpenEngineeringNote?.(noteId);
+      scrollTo(`#note-${noteId}`);
+    },
+    [onOpenChange, onOpenEngineeringNote, scrollTo]
   );
 
   const handleOpenExternal = useCallback(
@@ -135,7 +152,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
                 />
                 <Command.Input
                   autoFocus
-                  placeholder="Type a command, app, or section..."
+                  placeholder="Type a command, app, note, or section..."
                   className="h-12 w-full bg-transparent text-sm text-ink placeholder:text-muted focus:outline-none"
                 />
                 <kbd className="hidden sm:inline-flex items-center rounded border border-hairline bg-canvas/80 px-1.5 py-0.5 font-mono text-[10px] leading-none text-muted shadow-[0_1px_0_var(--border-subtle)]">
@@ -204,6 +221,33 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
                 </Command.Group>
 
                 <Command.Group
+                  heading="Engineering Craft & Notes"
+                  className="mt-1 px-2 py-1.5 font-mono text-[11px] uppercase tracking-wider text-muted"
+                >
+                  <CommandItem
+                    calmMode={calmMode}
+                    onSelect={() => handleJumpToNote('fail-closed-media')}
+                    icon={<FileCode2 className="h-4 w-4 text-accent" />}
+                    label="Note 01: Fail-Closed Media Isolation (Select Tube)"
+                    shortcut="N1"
+                  />
+                  <CommandItem
+                    calmMode={calmMode}
+                    onSelect={() => handleJumpToNote('directed-multigraph')}
+                    icon={<FileCode2 className="h-4 w-4 text-accent" />}
+                    label="Note 02: Directed Multigraph Genealogy (MyRoots)"
+                    shortcut="N2"
+                  />
+                  <CommandItem
+                    calmMode={calmMode}
+                    onSelect={() => handleJumpToNote('consent-first-motion')}
+                    icon={<FileCode2 className="h-4 w-4 text-accent" />}
+                    label="Note 03: Consent-First Motion & 60fps Surfaces"
+                    shortcut="N3"
+                  />
+                </Command.Group>
+
+                <Command.Group
                   heading="Navigation"
                   className="mt-1 px-2 py-1.5 font-mono text-[11px] uppercase tracking-wider text-muted"
                 >
@@ -223,10 +267,17 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
                   />
                   <CommandItem
                     calmMode={calmMode}
+                    onSelect={() => handleNavigate('#craft')}
+                    icon={<BookOpen className="h-4 w-4" />}
+                    label="Engineering Craft & Notes"
+                    shortcut="03"
+                  />
+                  <CommandItem
+                    calmMode={calmMode}
                     onSelect={() => handleNavigate('#telemetry')}
                     icon={<Terminal className="h-4 w-4" />}
                     label="Telemetry & Ethos"
-                    shortcut="03"
+                    shortcut="04"
                   />
                 </Command.Group>
 

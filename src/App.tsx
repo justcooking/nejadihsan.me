@@ -2,6 +2,10 @@ import { useState } from 'react';
 import { Navbar } from './components/layout/Navbar';
 import { TelemetryFooter } from './components/layout/TelemetryFooter';
 import { SmoothScrollProvider } from './components/providers/SmoothScrollProvider';
+import {
+  EngineeringNotes,
+  type EngineeringNoteId,
+} from './components/sections/EngineeringNotes';
 import { Hero } from './components/sections/Hero';
 import { ProjectsBento } from './components/sections/ProjectsBento';
 import { CommandPalette } from './components/ui/CommandPalette';
@@ -11,6 +15,8 @@ import { useGlobalShortcuts } from './hooks/useGlobalShortcuts';
 
 function PortfolioShell() {
   const [commandOpen, setCommandOpen] = useState<boolean>(false);
+  const [expandedNoteId, setExpandedNoteId] =
+    useState<EngineeringNoteId | null>('fail-closed-media');
 
   useGlobalShortcuts({ isCommandPaletteOpen: commandOpen });
 
@@ -33,13 +39,21 @@ function PortfolioShell() {
       <main className="relative z-10 flex-1">
         <Hero onOpenCommandPalette={() => setCommandOpen(true)} />
         <ProjectsBento />
+        <EngineeringNotes
+          expandedNoteId={expandedNoteId}
+          onExpandedNoteChange={setExpandedNoteId}
+        />
       </main>
 
       <div className="relative z-10">
         <TelemetryFooter />
       </div>
 
-      <CommandPalette open={commandOpen} onOpenChange={setCommandOpen} />
+      <CommandPalette
+        open={commandOpen}
+        onOpenChange={setCommandOpen}
+        onOpenEngineeringNote={setExpandedNoteId}
+      />
     </div>
   );
 }

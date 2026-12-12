@@ -19,6 +19,7 @@ interface NavbarProps {
 const NAV_LINKS = [
   { id: 'hero', label: 'Overview', href: '#hero' },
   { id: 'work', label: 'Work', href: '#work' },
+  { id: 'craft', label: 'Craft', href: '#craft' },
   { id: 'telemetry', label: 'Telemetry', href: '#telemetry' },
 ] as const;
 
