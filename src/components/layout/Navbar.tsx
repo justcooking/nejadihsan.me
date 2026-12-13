@@ -43,56 +43,55 @@ export function Navbar({ onOpenCommandPalette }: NavbarProps) {
     setIsScrolled((prev) => (prev === nextScrolled ? prev : nextScrolled));
   });
 
+  // Reading-line scroll-spy (height-agnostic so tall sections like #work always activate)
   useEffect(() => {
-    const sections = NAV_LINKS.map((link) =>
-      document.getElementById(link.id)
-    ).filter((el): el is HTMLElement => el !== null);
+    let rafId: number | null = null;
 
-    if (sections.length === 0) return;
+    const updateActiveSection = () => {
+      rafId = null;
 
-    const isAtPageBottom = (): boolean =>
-      window.innerHeight + window.scrollY >=
-      document.documentElement.scrollHeight - 48;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (isAtPageBottom()) {
-          setActiveHref('#telemetry');
-          return;
-        }
-
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-
-        if (visible.length > 0) {
-          const id = visible[0].target.id;
-          const match = NAV_LINKS.find((link) => link.id === id);
-          if (match) {
-            setActiveHref(match.href);
-          }
-        }
-      },
-      {
-        rootMargin: '-25% 0px -55% 0px',
-        threshold: [0.1, 0.35, 0.6],
+      if (window.scrollY < 48) {
+        setActiveHref((prev) => (prev === '#hero' ? prev : '#hero'));
+        return;
       }
-    );
 
-    sections.forEach((section) => observer.observe(section));
-
-    const handleBottomScroll = () => {
-      if (isAtPageBottom()) {
-        setActiveHref('#telemetry');
-      } else if (window.scrollY < 48) {
-        setActiveHref('#hero');
+      if (
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 48
+      ) {
+        setActiveHref((prev) => (prev === '#telemetry' ? prev : '#telemetry'));
+        return;
       }
+
+      const activationY = window.innerHeight * 0.35;
+      let currentHref: NavHref = '#hero';
+
+      for (const link of NAV_LINKS) {
+        const el = document.getElementById(link.id);
+        if (!el) continue;
+        if (el.getBoundingClientRect().top <= activationY) {
+          currentHref = link.href;
+        }
+      }
+
+      setActiveHref((prev) => (prev === currentHref ? prev : currentHref));
     };
 
-    window.addEventListener('scroll', handleBottomScroll, { passive: true });
+    const scheduleUpdate = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(updateActiveSection);
+    };
+
+    updateActiveSection();
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleUpdate, { passive: true });
+
     return () => {
-      observer.disconnect();
-      window.removeEventListener('scroll', handleBottomScroll);
+      window.removeEventListener('scroll', scheduleUpdate);
+      window.removeEventListener('resize', scheduleUpdate);
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+      }
     };
   }, []);
 

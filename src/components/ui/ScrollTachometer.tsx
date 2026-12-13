@@ -3,7 +3,7 @@ import { usePreferences } from '../../context/PreferencesContext';
 import { cn } from '../../lib/utils';
 import { useSmoothScroll } from '../providers/SmoothScrollProvider';
 
-type GearNumber = 0 | 1 | 2 | 3 | 4;
+type GearNumber = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 
 interface SectionDot {
   id: string;
@@ -21,7 +21,7 @@ const SECTION_DOTS: readonly SectionDot[] = [
 ] as const;
 
 /* -------------------------------------------------------------------------- */
-/* Sequential Transmission & RPM Physics Constants                            */
+/* 6-Speed Sequential Transmission & RPM Physics Constants                    */
 /* -------------------------------------------------------------------------- */
 
 const IDLE_RPM = 1150;
@@ -46,6 +46,8 @@ const GEAR_RATIOS: Record<GearNumber, number> = {
   2: 2.32,
   3: 1.78,
   4: 1.44,
+  5: 1.21,
+  6: 1.04,
 };
 
 const TOTAL_SEGMENTS = 24;
@@ -249,7 +251,7 @@ export function ScrollTachometer() {
           speedScalar * 3750 * GEAR_RATIOS[state.gear] +
           state.blipRpm;
 
-        if (state.gear === 4 && targetRpm > LIMITER_CEILING_RPM) {
+        if (state.gear === 6 && targetRpm > LIMITER_CEILING_RPM) {
           targetRpm =
             LIMITER_CEILING_RPM + Math.sin(now * 0.095) * LIMITER_BOUNCE_RPM;
         } else {
@@ -261,7 +263,7 @@ export function ScrollTachometer() {
 
         if (
           state.rpm >= UPSHIFT_RPM &&
-          state.gear < 4 &&
+          state.gear < 6 &&
           now - state.lastShiftAt >= UPSHIFT_COOLDOWN_MS
         ) {
           const prevGear = state.gear;
@@ -338,53 +340,57 @@ export function ScrollTachometer() {
     };
   }, [calmMode, paintCluster]);
 
+  // Height-agnostic reading-line scroll-spy for bottom section dots
   useEffect(() => {
-    const observedIds = ['hero', 'work', 'mind', 'craft', 'telemetry'];
-    const elements = observedIds
-      .map((id) => document.getElementById(id))
-      .filter((el): el is HTMLElement => el !== null);
+    let rafId: number | null = null;
 
-    if (elements.length === 0) return;
+    const updateActiveDot = () => {
+      rafId = null;
 
-    const isAtBottom = (): boolean =>
-      window.innerHeight + window.scrollY >=
-      document.documentElement.scrollHeight - 48;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (isAtBottom()) {
-          setActiveSectionId('telemetry');
-          return;
-        }
-
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-
-        if (visible.length > 0) {
-          setActiveSectionId(visible[0].target.id);
-        }
-      },
-      {
-        rootMargin: '-25% 0px -55% 0px',
-        threshold: [0.1, 0.35, 0.6],
+      if (window.scrollY < 48) {
+        setActiveSectionId((prev) => (prev === 'hero' ? prev : 'hero'));
+        return;
       }
-    );
 
-    elements.forEach((el) => observer.observe(el));
-
-    const handleBounds = () => {
-      if (isAtBottom()) {
-        setActiveSectionId('telemetry');
-      } else if (window.scrollY < 48) {
-        setActiveSectionId('hero');
+      if (
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 48
+      ) {
+        setActiveSectionId((prev) =>
+          prev === 'telemetry' ? prev : 'telemetry'
+        );
+        return;
       }
+
+      const activationY = window.innerHeight * 0.35;
+      let currentId = 'hero';
+
+      for (const dot of SECTION_DOTS) {
+        const el = document.getElementById(dot.id);
+        if (!el) continue;
+        if (el.getBoundingClientRect().top <= activationY) {
+          currentId = dot.id;
+        }
+      }
+
+      setActiveSectionId((prev) => (prev === currentId ? prev : currentId));
     };
 
-    window.addEventListener('scroll', handleBounds, { passive: true });
+    const scheduleUpdate = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(updateActiveDot);
+    };
+
+    updateActiveDot();
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleUpdate, { passive: true });
+
     return () => {
-      observer.disconnect();
-      window.removeEventListener('scroll', handleBounds);
+      window.removeEventListener('scroll', scheduleUpdate);
+      window.removeEventListener('resize', scheduleUpdate);
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+      }
     };
   }, []);
 
